@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô phỏng Thấu kính Hội tụ &amp; Phân kỳ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h1{font-size:1.35rem;margin:0 0 4px}
+h2{font-size:1.02rem;margin:0 0 12px;border-left:5px solid #2563eb;padding-left:9px}
+p{margin:6px 0}
+.sub{color:#64748b;font-size:.9rem}
+button{font:inherit;font-size:.85rem;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#2563eb}
+button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{margin-top:12px}
+.seg button{font-size:.95rem;padding:9px 16px}
+#svg,#svgP{width:100%;height:auto;display:block;border:1px solid #cbd5e1;border-radius:12px;background:#fff;user-select:none}
+.legend{font-size:.8rem;color:#475569;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+#verdict{border-radius:12px;padding:12px 14px;margin-top:12px;border:2px solid}
+#verdict b.big{display:block;font-size:1.2rem}
+#verdict.real{background:#fff7ed;border-color:#fb923c}
+#verdict.virt{background:#f5f3ff;border-color:#a78bfa}
+#verdict.none{background:#f1f5f9;border-color:#94a3b8}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.sl{margin-bottom:12px}
+.sl label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.sl output{color:#1d4ed8}
+input[type=range]{width:100%;accent-color:#2563eb}
+.chk{font-size:.9rem;display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-right:14px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:.75rem;color:#64748b}
+.nums b{display:block;font-size:1.05rem;color:#0f172a}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f1f5f9}
+tr.now td{background:#fef9c3}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px}
+.math{font-family:"Times New Roman",serif;font-size:1.13rem}
+.box{display:inline-block;border:2px solid #2563eb;border-radius:8px;padding:4px 12px;background:#eff6ff;font-weight:700}
+.step{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;margin-top:10px}
+#screenBox{display:none;margin-top:12px;gap:14px;flex-wrap:wrap;align-items:center}
+#screenView{width:150px;height:130px;background:#0f172a;border-radius:10px;overflow:hidden;flex:none}
+#screenText{flex:1;min-width:210px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="card">
+  <h1>Thấu kính hội tụ &amp; phân kỳ: ảnh thật hay ảnh ảo?</h1>
+  <div class="sub">Kéo thanh trượt, xem tia sáng và phần chứng minh thay đổi theo. Đề gốc (Câu 1 Phần II): f = 12 cm, d = 36 cm, h = 3 cm.</div>
+  <div class="row seg">
+    <button id="tHT" class="on">Thấu kính hội tụ</button>
+    <button id="tPK">Thấu kính phân kỳ</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="row" id="presets" style="margin-bottom:10px"></div>
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="legend">
+    <span><i style="background:#d97706"></i>Tia 1: song song trục chính</span>
+    <span><i style="background:#059669"></i>Tia 2: qua quang tâm O</span>
+    <span><i style="background:#9333ea"></i>Tia 3: theo hướng tiêu điểm F</span>
+    <span>Nét liền = đường đi thật của ánh sáng · Nét đứt = đường kéo dài</span>
+  </div>
+  <div class="sub" id="scaleNote"></div>
+  <div id="verdict"></div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Thông số</h2>
+    <div class="sl"><label>Khoảng cách vật d <output id="oD"></output></label><input id="d" type="range" min="4" max="60" step="1" value="36"></div>
+    <div class="sl"><label>Tiêu cự f (độ lớn) <output id="oF"></output></label><input id="f" type="range" min="6" max="20" step="1" value="12"></div>
+    <div class="sl"><label>Chiều cao vật h <output id="oH"></output></label><input id="h" type="range" min="1" max="10" step="0.5" value="3"></div>
+    <label class="chk"><input type="checkbox" id="grid" checked> Lưới</label>
+    <label class="chk"><input type="checkbox" id="ray3" checked> Tia 3</label>
+    <label class="chk"><input type="checkbox" id="scr"> <b>Đặt màn hứng ảnh</b></label>
+    <div id="screenBox">
+      <div class="sl" style="width:100%;margin:0"><label>Màn cách thấu kính <output id="oS"></output></label><input id="s" type="range" min="2" max="80" step="0.5" value="30"></div>
+      <svg id="screenView" viewBox="0 0 150 130"></svg>
+      <div id="screenText"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Kết quả</h2>
+    <div class="nums" id="nums"></div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Chứng minh công thức bằng tam giác đồng dạng</h2>
+  <div class="sub">Dùng <b>2 cặp tam giác</b>. Bấm từng bước, cặp tam giác tương ứng sẽ được tô trên hình ngay dưới. Ở phần này d, d', f đều là độ dài (số dương).</div>
+  <div class="row" style="margin-top:10px">
+    <button data-step="1" class="on">Bước 1: cặp tại O</button>
+    <button data-step="2">Bước 2: cặp tại F'</button>
+    <button data-step="3">Bước 3: ghép lại</button>
+  </div>
+  <svg id="svgP" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px"></svg>
+  <div id="proof"></div>
+</section>
+
+<section class="card">
+  <h2>Làm sao biết ảnh thật hay ảnh ảo?</h2>
+  <div class="tbl"><table>
+    <tr><th>Cách nhận biết</th><th>Ảnh THẬT</th><th>Ảnh ẢO</th></tr>
+    <tr><td><b>Nhìn tia ló</b> (cách gốc)</td><td>Các tia ló cắt nhau thật (nét liền)</td><td>Các tia ló loe ra, chỉ đường kéo dài cắt nhau (nét đứt)</td></tr>
+    <tr><td><b>Thí nghiệm với màn</b></td><td>Hứng được trên màn</td><td>Không hứng được, chỉ thấy khi nhìn qua thấu kính</td></tr>
+    <tr><td><b>Vị trí</b></td><td>Khác phía với vật so với thấu kính</td><td>Cùng phía với vật</td></tr>
+    <tr><td><b>Chiều</b> (vật thật, 1 thấu kính)</td><td>Ngược chiều vật</td><td>Cùng chiều vật</td></tr>
+    <tr><td><b>Tính toán</b> (quy ước dấu)</td><td>d' &gt; 0, k &lt; 0</td><td>d' &lt; 0, k &gt; 0</td></tr>
+  </table></div>
+  <p><b>Mẹo nhớ:</b> thật thì <b>ngược</b>, ảo thì <b>cùng chiều</b>.</p>
+</section>
+
+<section class="card">
+  <h2>Tổng hợp các trường hợp (dòng tô vàng là trường hợp đang xem)</h2>
+  <div class="tbl"><table id="cases">
+    <tr><th>Thấu kính</th><th>Vị trí vật</th><th>Ảnh</th></tr>
+    <tr data-c="a"><td>Hội tụ</td><td>d &gt; 2f</td><td>Thật, ngược chiều, nhỏ hơn vật</td></tr>
+    <tr data-c="b"><td>Hội tụ</td><td>d = 2f</td><td>Thật, ngược chiều, bằng vật (d' = 2f)</td></tr>
+    <tr data-c="c"><td>Hội tụ</td><td>f &lt; d &lt; 2f</td><td>Thật, ngược chiều, lớn hơn vật</td></tr>
+    <tr data-c="d"><td>Hội tụ</td><td>d = f</td><td>Tia ló song song, không có ảnh (ảnh ở vô cực)</td></tr>
+    <tr data-c="e"><td>Hội tụ</td><td>d &lt; f</td><td>Ảo, cùng chiều, lớn hơn vật</td></tr>
+    <tr data-c="p"><td>Phân kỳ</td><td>mọi d</td><td>Ảo, cùng chiều, nhỏ hơn vật, nằm trong khoảng tiêu cự</td></tr>
+  </table></div>
+  <p>Công thức chung (quy ước dấu): <span class="math box">1/f = 1/d + 1/d'</span> &nbsp; <span class="math box">k = −d'/d</span></p>
+  <p class="sub">Hội tụ: f &gt; 0. Phân kỳ: f &lt; 0. Ảnh thật: d' &gt; 0. Ảnh ảo: d' &lt; 0. |h'| = |k|·h.</p>
+</section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const A_LENS = 4;            // bán kính thấu kính (cm) dùng để tính vệt sáng trên màn
+let pk = false, step = 1;
+
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+// số kiểu Việt Nam: dấu phẩy thập phân, bỏ số 0 thừa
+const n = x => String(Math.round(x * 100) / 100).replace('.', ',').replace('-', '−');
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const niceStep = range => [1, 2, 5, 10, 20, 50].find(s => range / s <= 14) || 100;
+
+// Toán có dấu: f < 0 là phân kỳ, di < 0 là ảnh ảo
+function state() {
+  const d = +$('d').value, F = +$('f').value, h = +$('h').value;
+  const f = pk ? -F : F;
+  const inf = Math.abs(d - f) < 1e-9;
+  const di = inf ? Infinity : d * f / (d - f);
+  const k = inf ? Infinity : -di / d;
+  return { d, F, f, h, inf, di, k, real: !inf && di > 0 };
+}
+
+// proofStep = 0: hình chính; 1..3: hình chứng minh, tô cặp tam giác tương ứng
+function draw(st, id, proofStep) {
+  const { d, F, f, h, inf, di, k, real } = st;
+  const svg = $(id);
+  svg.innerHTML = '';
+  const narrow = window.innerWidth < 640;
+  const W = narrow ? 440 : 960, H = narrow ? 400 : 440;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const scrOn = !proofStep && $('scr').checked, s = +$('s').value;
+  const showRay3 = !proofStep && $('ray3').checked;
+
+  // khung nhìn tự co giãn, làm tròn lên bội số 10 cm cho đỡ giật
+  const far = Math.max(d, 2 * F, inf ? 0 : Math.abs(di), scrOn ? s : 0);
+  const halfX = Math.min(150, Math.ceil(far * 1.1 / 10) * 10);
+  const hi = inf ? h : Math.abs(k * h);
+  const halfY = Math.min(40, Math.max(6, Math.ceil(Math.max(h, hi) * 1.3 / 2) * 2));
+  const sx = (W / 2 - 8) / halfX, sy = (H / 2 - 30) / halfY;
+  const X = x => W / 2 + x * sx, Y = y => H / 2 - y * sy;
+
+  // lưới
+  const gx = niceStep(2 * halfX), gy = niceStep(2 * halfY);
+  if ($('grid').checked) {
+    for (let x = -Math.floor(halfX / gx) * gx; x <= halfX; x += gx)
+      el(svg, 'line', { x1: X(x), y1: 0, x2: X(x), y2: H, stroke: '#e2e8f0' });
+    for (let y = -Math.floor(halfY / gy) * gy; y <= halfY; y += gy)
+      el(svg, 'line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), stroke: '#e2e8f0' });
+  }
+  if (!proofStep) $('scaleNote').textContent = `Lưới: 1 ô ngang = ${gx} cm, 1 ô dọc = ${gy} cm (trục dọc được phóng to cho dễ nhìn).`;
+
+  // tam giác tô màu cho phần chứng minh
+  const tri = (pts, color) => el(svg, 'polygon', {
+    points: pts.map(p => `${X(p[0])},${Y(p[1])}`).join(' '),
+    fill: color, 'fill-opacity': .22, stroke: color, 'stroke-width': 2
+  });
+  if (!inf) {
+    const B1 = [di, k * h];
+    if (proofStep === 1 || proofStep === 3) { tri([[0, 0], [-d, 0], [-d, h]], '#2563eb'); tri([[0, 0], [di, 0], B1], '#2563eb'); }
+    if (proofStep === 2 || proofStep === 3) { tri([[f, 0], [0, 0], [0, h]], '#db2777'); tri([[f, 0], [di, 0], B1], '#db2777'); }
+  }
+
+  // trục chính + thấu kính
+  el(svg, 'line', { x1: 0, y1: Y(0), x2: W, y2: Y(0), stroke: '#334155', 'stroke-width': 1.6 });
+  const top = 22, bot = H - 22, cx = X(0);
+  el(svg, 'line', { x1: cx, y1: top, x2: cx, y2: bot, stroke: '#0f172a', 'stroke-width': 3 });
+  const head = (y, dir) => el(svg, 'path', {
+    d: `M ${cx - 10} ${y + dir * 13} L ${cx} ${y} L ${cx + 10} ${y + dir * 13}`,
+    fill: 'none', stroke: '#0f172a', 'stroke-width': 2.6, 'stroke-linecap': 'round'
+  });
+  if (pk) { head(top + 13, -1); head(bot - 13, 1); }   // mũi tên quay vào: phân kỳ
+  else { head(top, 1); head(bot, -1); }                 // mũi tên quay ra: hội tụ
+
+  const label = (x, y, t, color, size = 14, anchor = 'middle') =>
+    el(svg, 'text', { x, y, fill: color, 'font-size': size, 'font-weight': 700, 'text-anchor': anchor,
+      stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, t);
+  label(cx - 11, Y(0) + 17, 'O', '#0f172a');
+
+  // tiêu điểm: hội tụ F bên trái, F' bên phải; phân kỳ thì ngược lại
+  [[-f, 'F'], [f, "F'"]].forEach(([x, t]) => {
+    el(svg, 'circle', { cx: X(x), cy: Y(0), r: 4, fill: '#dc2626' });
+    label(X(x), Y(0) + 34, t, '#dc2626');
+  });
+
+  // một đoạn tia từ (x1,y1) đến (x2,y2), đơn vị cm
+  const seg = (x1, y1, x2, y2, color, dashed) => {
+    el(svg, 'line', { x1: X(x1), y1: Y(y1), x2: X(x2), y2: Y(y2), stroke: color,
+      'stroke-width': dashed ? 1.5 : 2.2, ...(dashed ? { 'stroke-dasharray': '6,5' } : {}) });
+    if (!dashed) { // mũi tên chỉ chiều truyền ở giữa đoạn
+      const ax = X(x1), ay = Y(y1), bx = X(x2), by = Y(y2);
+      const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+      el(svg, 'path', { d: 'M -5 -5 L 6 0 L -5 5 z', fill: color,
+        transform: `translate(${ax + (bx - ax) * .55},${ay + (by - ay) * .55}) rotate(${ang})` });
+    }
+  };
+  const end = scrOn ? s : halfX;   // màn chắn thì tia dừng ở màn
+
+  // Tia 1: song song trục chính, ló theo đường qua F'
+  const c1 = '#d97706';
+  seg(-d, h, 0, h, c1);
+  seg(0, h, end, h * (1 - end / f), c1);
+  // Tia 2: qua quang tâm, đi thẳng
+  const c2 = '#059669';
+  seg(-d, h, 0, 0, c2);
+  seg(0, 0, end, -h * end / d, c2);
+  // Tia 3: theo phương qua F, ló song song trục chính (y = k·h)
+  const c3 = '#9333ea', yJ = k * h;
+  if (showRay3 && !inf) {
+    seg(-d, h, 0, yJ, c3);
+    seg(0, yJ, end, yJ, c3);
+    if (pk) seg(0, yJ, F, 0, c3, true);          // hướng tới F ở phía sau
+    else if (d < F) seg(-F, 0, -d, h, c3, true); // tia như xuất phát từ F
+  }
+
+  // đường kéo dài (ảnh ảo)
+  if (!inf && !real) {
+    seg(0, h, Math.min(di, f), h * (1 - Math.min(di, f) / f), c1, true);
+    if (di < -d) seg(-d, h, di, k * h, c2, true);
+    if (showRay3) seg(0, yJ, di, yJ, c3, true);
+  }
+
+  // vật và ảnh
+  const arrow = (x, y, color, dashed) => {
+    el(svg, 'line', { x1: X(x), y1: Y(0), x2: X(x), y2: Y(y), stroke: color, 'stroke-width': 4,
+      ...(dashed ? { 'stroke-dasharray': '7,4' } : {}) });
+    const dir = y > 0 ? 1 : -1, len = Math.min(11, Math.abs(y * sy));
+    el(svg, 'path', { d: `M ${X(x) - 7} ${Y(y) + dir * len} L ${X(x)} ${Y(y)} L ${X(x) + 7} ${Y(y) + dir * len} z`, fill: color });
+  };
+  arrow(-d, h, '#1e3a8a');
+  label(X(-d), Y(0) + 18, 'A', '#1e3a8a');
+  label(X(-d), Y(h) - 8, 'B', '#1e3a8a');
+  el(svg, 'circle', { cx, cy: Y(h), r: 3.5, fill: c1 });
+  label(cx + 10, Y(h) - 7, 'I', '#b45309', 13);
+
+  const offscreen = !inf && Math.abs(di) > halfX;
+  if (!inf && !offscreen) {
+    arrow(di, k * h, '#ea580c', !real);
+    label(X(di), k > 0 ? Y(0) + 18 : Y(0) - 7, "A'", '#ea580c');
+    label(X(di), k > 0 ? Y(k * h) - 8 : Math.min(H - 5, Y(k * h) + 18), "B'", '#ea580c');
+  }
+  if (!inf && (offscreen || Math.abs(k * h) > halfY))
+    label(W - 8, H - 8, `Ảnh quá khung: d' = ${n(di)} cm, h' = ${n(Math.abs(k * h))} cm`, '#ea580c', 13, 'end');
+
+  if (scrOn) {
+    el(svg, 'rect', { x: X(s) - 3, y: 30, width: 6, height: H - 60, fill: '#475569', 'fill-opacity': .75 });
+    label(X(s), 24, 'Màn', '#334155', 13);
+  }
+}
+
+function screenPanel(st) {
+  const on = $('scr').checked;
+  $('screenBox').style.display = on ? 'flex' : 'none';
+  if (!on) return;
+  const { d, h, inf, di, k, real } = st;
+  const s = +$('s').value;
+  $('oS').textContent = `${n(s)} cm`;
+  // đường kính vệt sáng do 1 điểm B tạo ra trên màn
+  const spread = inf ? 2 * A_LENS : 2 * A_LENS * Math.abs(1 - s / di);
+  const sharp = real && Math.abs(s - di) <= 0.5;
+  const v = $('screenView');
+  v.innerHTML = '';
+  if (real) {
+    const g = el(v, 'g', {});
+    const blur = sharp ? 0 : Math.min(30, spread * 4);
+    g.style.filter = `blur(${blur}px)`;
+    g.style.opacity = sharp ? 1 : Math.max(.3, 1 - spread / 12);
+    const len = Math.max(12, Math.min(100, 45 * Math.abs(k)));
+    const y0 = 65 - len / 2, y1 = 65 + len / 2;   // ảnh thật: ngược chiều, mũi chỉ xuống
+    el(g, 'line', { x1: 75, y1: y0, x2: 75, y2: y1 - 10, stroke: '#fb923c', 'stroke-width': 6 });
+    el(g, 'path', { d: `M 63 ${y1 - 14} L 75 ${y1} L 87 ${y1 - 14} z`, fill: '#fb923c' });
+  } else {
+    const glow = el(v, 'circle', { cx: 75, cy: 65, r: 48, fill: '#fde68a', 'fill-opacity': .35 });
+    glow.style.filter = 'blur(12px)';
+  }
+  let t;
+  if (sharp) t = `<b style="color:#c2410c">RÕ NÉT!</b> Màn đang ở đúng vị trí ảnh (d' = ${n(di)} cm). Hứng được, vậy là <b>ảnh thật</b>.`;
+  else if (real) t = `<b>Nhòe.</b> Điểm B thành vệt rộng ${n(spread)} cm. ${di <= 80 ? `Kéo màn tới gần ${n(di)} cm xem sao.` : `Ảnh ở tận ${n(di)} cm, xa hơn tầm kéo của màn.`}`;
+  else if (inf) t = `<b>Không có ảnh.</b> Tia ló song song nên màn đặt đâu cũng chỉ thấy vệt sáng.`;
+  else t = `<b style="color:#6d28d9">Đặt đâu cũng không nét.</b> Tia ló loe ra, không gặp nhau sau thấu kính. Đó là dấu hiệu của <b>ảnh ảo</b>.`;
+  $('screenText').innerHTML = t + `<div class="sub">Giả sử thấu kính có đường kính ${2 * A_LENS} cm.</div>`;
+}
+
+function texts(st) {
+  const { d, F, h, inf, di, k, real } = st;
+  const ad = Math.abs(di), ah = Math.abs(k * h);
+  $('oD').textContent = `${d} cm`;
+  $('oF').textContent = `${F} cm`;
+  $('oH').textContent = `${n(h)} cm`;
+
+  const v = $('verdict');
+  v.className = inf ? 'none' : real ? 'real' : 'virt';
+  if (inf) v.innerHTML = `<b class="big">KHÔNG CÓ ẢNH (ảnh ở vô cực)</b>Vật ở đúng tiêu điểm (d = f), các tia ló song song nhau nên không cắt nhau.`;
+  else {
+    const size = Math.abs(Math.abs(k) - 1) < 1e-9 ? 'bằng vật' : Math.abs(k) < 1 ? 'nhỏ hơn vật' : 'lớn hơn vật';
+    v.innerHTML = `<b class="big">ẢNH ${real ? 'THẬT' : 'ẢO'}, ${real ? 'ngược' : 'cùng'} chiều, ${size}</b>` +
+      (real ? `Vì các tia ló <b>cắt nhau thật</b> tại B' ở phía bên kia thấu kính, cách O ${n(ad)} cm.`
+            : `Vì các tia ló <b>không cắt nhau</b>; chỉ đường kéo dài (nét đứt) gặp nhau tại B', cùng phía với vật, cách O ${n(ad)} cm.`);
+  }
+
+  const cell = (t, val) => `<div>${t}<b>${val}</b></div>`;
+  $('nums').innerHTML =
+    cell('f (có dấu)', `${n(st.f)} cm`) + cell('d', `${d} cm`) + cell("d' (có dấu)", inf ? '∞' : `${n(di)} cm`) +
+    cell('h = AB', `${n(h)} cm`) + cell("h' = A'B'", inf ? '∞' : `${n(ah)} cm`) + cell('k', inf ? '∞' : n(k));
+
+  const c = pk ? 'p' : d > 2 * F ? 'a' : d === 2 * F ? 'b' : d > F ? 'c' : d === F ? 'd' : 'e';
+  document.querySelectorAll('#cases tr[data-c]').forEach(r => r.classList.toggle('now', r.dataset.c === c));
+}
+
+function proof(st) {
+  const { d, F, h, inf, di, real } = st;
+  const P = $('proof');
+  if (inf) { P.innerHTML = `<div class="step">Khi d = f không có ảnh A'B' nên không lập được tam giác. Kéo d sang giá trị khác nhé.</div>`; return; }
+  const ad = Math.abs(di), ah = Math.abs(st.k * h);
+  // F'A' viết theo d', f cho từng trường hợp
+  const C = pk
+    ? { fa: "OF' − OA' = f − d'", sym: "f − d'", num: F - ad, why: "A' nằm giữa F' và O", ang: "góc F' chung",
+        cross: "d'·f = d·(f − d') = df − dd'", rearr: "dd' = df − d'f", res: "1/f = 1/d' − 1/d" }
+    : real
+    ? { fa: "OA' − OF' = d' − f", sym: "d' − f", num: ad - F, why: "A' nằm ngoài F'", ang: "hai góc tại F' đối đỉnh",
+        cross: "d'·f = d·(d' − f) = dd' − df", rearr: "dd' = d'f + df", res: "1/f = 1/d + 1/d'" }
+    : { fa: "OA' + OF' = d' + f", sym: "d' + f", num: ad + F, why: "A' và F' nằm hai bên O", ang: "góc F' chung",
+        cross: "d'·f = d·(d' + f) = dd' + df", rearr: "dd' = d'f − df", res: "1/f = 1/d − 1/d'" };
+  const oAng = real ? 'hai góc tại O đối đỉnh' : 'góc O chung';
+  const title = pk ? 'Phân kỳ (ảnh ảo)' : real ? 'Hội tụ, ảnh thật (d > f)' : 'Hội tụ, ảnh ảo (d < f)';
+
+  const s1 = `<div class="step"><b style="color:#2563eb">Bước 1: ΔOA'B' ∽ ΔOAB</b> (g.g)<br>
+    Góc A = góc A' = 90°, ${oAng}.<br>
+    <span class="math">${frac("A'B'", 'AB')} = ${frac("OA'", 'OA')} = ${frac("d'", 'd')}</span> &nbsp; (1)<br>
+    <span class="sub">Số: ${frac(n(ah), n(h))} = ${frac(n(ad), d)}</span></div>`;
+  const s2 = `<div class="step"><b style="color:#db2777">Bước 2: ΔF'A'B' ∽ ΔF'OI</b> (g.g)<br>
+    Góc O = góc A' = 90°, ${C.ang}.<br>
+    OI = AB (vì tia 1 song song trục chính), ${C.why} nên F'A' = ${C.fa}.<br>
+    <span class="math">${frac("A'B'", 'OI')} = ${frac("F'A'", "F'O")} ⇒ ${frac("A'B'", 'AB')} = ${frac(C.sym, 'f')}</span> &nbsp; (2)<br>
+    <span class="sub">Số: ${frac(n(ah), n(h))} = ${frac(n(C.num), F)}</span></div>`;
+  const s3 = `<div class="step"><b>Bước 3: (1) và (2) cùng bằng A'B'/AB</b><br>
+    <span class="math">${frac("d'", 'd')} = ${frac(C.sym, 'f')}</span><br>
+    <span class="math">${C.cross}</span><br>
+    <span class="math">⇒ ${C.rearr}</span><br>
+    Chia cả hai vế cho d·d'·f:<br>
+    <span class="math box">${C.res}</span>
+    <p class="sub">Nếu dùng quy ước dấu (${pk ? "thay f bằng −f, d' bằng −d'" : real ? 'ở trường hợp này giữ nguyên' : "thay d' bằng −d'"}) thì ra đúng công thức chung 1/f = 1/d + 1/d'.</p></div>`;
+  P.innerHTML = `<p><b>Đang chứng minh: ${title}</b></p>` + s1 + s2 + s3;
+}
+
+function render() {
+  const st = state();
+  draw(st, 'svg', 0); screenPanel(st); texts(st); proof(st);
+  $('svgP').style.display = st.inf ? 'none' : 'block';
+  if (!st.inf) draw(st, 'svgP', step);
+}
+
+function presets() {
+  const F = +$('f').value;
+  const list = pk
+    ? [['d > f', 3 * F], ['d = f', F], ['d < f', Math.round(F / 2)]]
+    : [['d > 2f', 3 * F], ['d = 2f', 2 * F], ['f < d < 2f', Math.round(1.5 * F)], ['d = f', F], ['d < f', Math.round(F / 2)]];
+  const box = $('presets');
+  box.innerHTML = '';
+  const add = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; box.appendChild(b); };
+  add('↺ Đề bài', () => { $('f').value = 12; $('d').value = 36; $('h').value = 3; setType(false); });
+  list.forEach(([t, d]) => add(t, () => { $('d').value = d; render(); }));
+}
+
+function setType(isPK) {
+  pk = isPK;
+  $('tHT').classList.toggle('on', !pk);
+  $('tPK').classList.toggle('on', pk);
+  presets(); render();
+}
+
+$('tHT').onclick = () => setType(false);
+$('tPK').onclick = () => setType(true);
+['d', 'h', 'grid', 'ray3', 's'].forEach(id => $(id).addEventListener('input', render));
+$('f').addEventListener('input', () => { presets(); render(); });
+$('scr').addEventListener('change', render);
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+  step = +b.dataset.step;
+  document.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+window.addEventListener('resize', render);
+presets(); render();
+</script>
+</body>
+</html>
