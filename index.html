@@ -1,433 +1,565 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mô phỏng Thấu kính Hội tụ &amp; Phân kỳ</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ tế bào đến CHONP</title>
+<meta name="claude:search" content="Trang ôn tập KHTN 9 bài 38 đến 41 với mô hình 3D toàn màn hình, phóng to từ tế bào xuống nucleotide và nguyên tố. Chạm vào từng phần để mở hộp tóm tắt. Lý thuyết, mô phỏng và trắc nghiệm nằm ở cuối trang.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:12px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.55}
-.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-h1{font-size:1.35rem;margin:0 0 4px}
-h2{font-size:1.02rem;margin:0 0 12px;border-left:5px solid #2563eb;padding-left:9px}
-p{margin:6px 0}
-.sub{color:#64748b;font-size:.9rem}
-button{font:inherit;font-size:.85rem;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:7px 12px;cursor:pointer}
-button:hover{border-color:#2563eb}
-button.on{background:#2563eb;border-color:#2563eb;color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.seg{margin-top:12px}
-.seg button{font-size:.95rem;padding:9px 16px}
-#svg,#svgP{width:100%;height:auto;display:block;border:1px solid #cbd5e1;border-radius:12px;background:#fff;user-select:none}
-.legend{font-size:.8rem;color:#475569;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
-.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
-#verdict{border-radius:12px;padding:12px 14px;margin-top:12px;border:2px solid}
-#verdict b.big{display:block;font-size:1.2rem}
-#verdict.real{background:#fff7ed;border-color:#fb923c}
-#verdict.virt{background:#f5f3ff;border-color:#a78bfa}
-#verdict.none{background:#f1f5f9;border-color:#94a3b8}
-.grid2{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
-.sl{margin-bottom:12px}
-.sl label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
-.sl output{color:#1d4ed8}
-input[type=range]{width:100%;accent-color:#2563eb}
-.chk{font-size:.9rem;display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-right:14px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.nums div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;font-size:.75rem;color:#64748b}
-.nums b{display:block;font-size:1.05rem;color:#0f172a}
-.tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.86rem}
-th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#f1f5f9}
-tr.now td{background:#fef9c3}
-.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
-.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px}
-.math{font-family:"Times New Roman",serif;font-size:1.13rem}
-.box{display:inline-block;border:2px solid #2563eb;border-radius:8px;padding:4px 12px;background:#eff6ff;font-weight:700}
-.step{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;margin-top:10px}
-#screenBox{display:none;margin-top:12px;gap:14px;flex-wrap:wrap;align-items:center}
-#screenView{width:150px;height:130px;background:#0f172a;border-radius:10px;overflow:hidden;flex:none}
-#screenText{flex:1;min-width:210px;font-size:.9rem}
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14241f;--mut:#586a63;--line:#d6e0db;--acc:#0b7a68;--soft:#e4f1ed;
+--A:#d9483b;--T:#d99300;--G:#2e9a47;--C:#2f6fd0;--U:#8b4fc4;--P:#7a5ae0;--S:#0f9c8a}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1614;--card:#16211e;--ink:#e6efec;--mut:#9bb0a8;--line:#2a3a35;--acc:#4fd1b5;--soft:#1b2f2a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+main,header{max-width:820px;margin:auto;padding:0 14px}
+h1{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:28px 0 6px;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 4px}h2 small{display:block;font-size:12px;color:var(--acc);font-weight:700}
+h3{font-size:16px;margin:16px 0 6px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0}
+.mut{color:var(--mut);font-size:13px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--acc)}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:var(--card)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.scroll{overflow-x:auto}svg{display:block;max-width:100%}svg text{font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.box{background:var(--soft);border-radius:12px;padding:12px}
+.box b.big{display:block;font:700 19px "JetBrains Mono",monospace}
+.seq{display:flex;gap:3px;align-items:center;margin:4px 0;white-space:nowrap}
+.seq>span.l{width:92px;flex:none;font-size:12px;color:var(--mut)}
+.nt{display:inline-grid;place-items:center;width:25px;height:30px;flex:none;border-radius:6px;color:#fff;font:700 14px "JetBrains Mono",monospace}
+.nt.A{background:var(--A)}.nt.T{background:var(--T)}.nt.G{background:var(--G)}.nt.C{background:var(--C)}.nt.U{background:var(--U)}
+.nt.e{background:transparent;border:1px dashed var(--line)}.nt.g3{margin-right:8px}.nt.mark{outline:3px solid var(--ink);outline-offset:1px}.nt.dim{opacity:.35}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.aa{display:inline-block;background:var(--acc);color:var(--card);border-radius:20px;padding:4px 11px;font-weight:700;margin:2px 0}
+.aa+.aa{margin-left:12px;position:relative}.aa+.aa:before{content:"";position:absolute;left:-12px;top:50%;width:12px;height:3px;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:12px 0}
+details[open]{padding-bottom:14px}summary{cursor:pointer;font-weight:800;font-size:18px;padding:14px 0}summary small{display:block;font-size:11px;color:var(--acc)}
+main{padding-bottom:30px}#more{scroll-margin-top:0}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header class="card">
-  <h1>Thấu kính hội tụ &amp; phân kỳ: ảnh thật hay ảnh ảo?</h1>
-  <div class="sub">Kéo thanh trượt, xem tia sáng và phần chứng minh thay đổi theo. Đề gốc (Câu 1 Phần II): f = 12 cm, d = 36 cm, h = 3 cm.</div>
-  <div class="row seg">
-    <button id="tHT" class="on">Thấu kính hội tụ</button>
-    <button id="tPK">Thấu kính phân kỳ</button>
-  </div>
-</header>
-
-<section class="card">
-  <div class="row" id="presets" style="margin-bottom:10px"></div>
-  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div class="legend">
-    <span><i style="background:#d97706"></i>Tia 1: song song trục chính</span>
-    <span><i style="background:#059669"></i>Tia 2: qua quang tâm O</span>
-    <span><i style="background:#9333ea"></i>Tia 3: theo hướng tiêu điểm F</span>
-    <span>Nét liền = đường đi thật của ánh sáng · Nét đứt = đường kéo dài</span>
-  </div>
-  <div class="sub" id="scaleNote"></div>
-  <div id="verdict"></div>
-</section>
-
-<div class="grid2">
-  <section class="card">
-    <h2>Thông số</h2>
-    <div class="sl"><label>Khoảng cách vật d <output id="oD"></output></label><input id="d" type="range" min="4" max="60" step="1" value="36"></div>
-    <div class="sl"><label>Tiêu cự f (độ lớn) <output id="oF"></output></label><input id="f" type="range" min="6" max="20" step="1" value="12"></div>
-    <div class="sl"><label>Chiều cao vật h <output id="oH"></output></label><input id="h" type="range" min="1" max="10" step="0.5" value="3"></div>
-    <label class="chk"><input type="checkbox" id="grid" checked> Lưới</label>
-    <label class="chk"><input type="checkbox" id="ray3" checked> Tia 3</label>
-    <label class="chk"><input type="checkbox" id="scr"> <b>Đặt màn hứng ảnh</b></label>
-    <div id="screenBox">
-      <div class="sl" style="width:100%;margin:0"><label>Màn cách thấu kính <output id="oS"></output></label><input id="s" type="range" min="2" max="80" step="0.5" value="30"></div>
-      <svg id="screenView" viewBox="0 0 150 130"></svg>
-      <div id="screenText"></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Kết quả</h2>
-    <div class="nums" id="nums"></div>
-  </section>
+<style>
+#v{position:relative;height:100vh;height:100dvh;min-height:460px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#12343a 0%,#081418 60%,#03080a 100%);color:#eaf6f3;user-select:none;-webkit-user-select:none}
+#v canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;transition:opacity .4s;cursor:grab}
+#v button{background:rgba(14,34,38,.78);border:1px solid rgba(190,240,228,.25);color:#eaf6f3;backdrop-filter:blur(6px)}
+#v button.pri{background:#4fd1b5;border-color:#4fd1b5;color:#04201a;font-weight:800}
+#v button.on{background:#eaf6f3;color:#0b1d20}
+#lbls{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
+#v #lbls button{position:absolute;left:0;top:0;pointer-events:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+#v #lbls button.main{border-color:#4fd1b5;box-shadow:0 0 0 0 rgba(79,209,181,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(79,209,181,0)}100%{box-shadow:0 0 0 0 rgba(79,209,181,0)}}
+#hTop{position:absolute;left:0;right:0;top:0;padding:10px 12px;pointer-events:none}#hTop>*{pointer-events:auto}
+#hTitle{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#hTitle b{font-size:clamp(20px,5vw,30px);line-height:1.15}#hTitle span{display:block;font-size:12px;color:#9cc9bf}
+#crumbs{display:flex;gap:5px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+#v #crumbs button{font-size:11px;padding:2px 9px;white-space:nowrap}
+#hBot{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+#hBot>div{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;pointer-events:auto}
+#v .mini{font-size:12px;padding:4px 10px}#hint{font-size:11px;color:#8fb8af}
+#dlg{position:absolute;left:10px;right:10px;bottom:10px;max-width:400px;max-height:62%;overflow:auto;margin:auto;background:rgba(9,26,30,.95);border:1px solid rgba(79,209,181,.55);border-radius:18px;padding:14px 16px;z-index:3;box-shadow:0 12px 40px #000a;user-select:text;-webkit-user-select:text}
+@media (min-width:760px){#dlg{left:auto;right:16px;top:50%;bottom:auto;transform:translateY(-50%);margin:0;width:340px;max-height:74%}}
+#dlg[hidden]{display:none}#dlg h3{margin:0 0 6px;font-size:18px}#dlg ul{margin:0 0 10px;padding-left:18px}#dlg li{margin:4px 0}
+#dlg .k{font:700 17px "JetBrains Mono",monospace;color:#7ef0d4}
+#vMsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;pointer-events:none}
+</style>
+<div id="v">
+<div id="vMsg">Đang dựng mô hình 3D…</div>
+<div id="lbls"></div>
+<div id="hTop">
+<div id="hTitle"><div><span id="hStep">KHTN 9 · bài 38–41</span><b id="hName">Tế bào</b></div><button id="bFull" class="mini" aria-label="Toàn màn hình">⛶ Toàn màn hình</button></div>
+<div id="crumbs"></div>
 </div>
-
-<section class="card">
-  <h2>Chứng minh công thức bằng tam giác đồng dạng</h2>
-  <div class="sub">Dùng <b>2 cặp tam giác</b>. Bấm từng bước, cặp tam giác tương ứng sẽ được tô trên hình ngay dưới. Ở phần này d, d', f đều là độ dài (số dương).</div>
-  <div class="row" style="margin-top:10px">
-    <button data-step="1" class="on">Bước 1: cặp tại O</button>
-    <button data-step="2">Bước 2: cặp tại F'</button>
-    <button data-step="3">Bước 3: ghép lại</button>
-  </div>
-  <svg id="svgP" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px"></svg>
-  <div id="proof"></div>
-</section>
-
-<section class="card">
-  <h2>Làm sao biết ảnh thật hay ảnh ảo?</h2>
-  <div class="tbl"><table>
-    <tr><th>Cách nhận biết</th><th>Ảnh THẬT</th><th>Ảnh ẢO</th></tr>
-    <tr><td><b>Nhìn tia ló</b> (cách gốc)</td><td>Các tia ló cắt nhau thật (nét liền)</td><td>Các tia ló loe ra, chỉ đường kéo dài cắt nhau (nét đứt)</td></tr>
-    <tr><td><b>Thí nghiệm với màn</b></td><td>Hứng được trên màn</td><td>Không hứng được, chỉ thấy khi nhìn qua thấu kính</td></tr>
-    <tr><td><b>Vị trí</b></td><td>Khác phía với vật so với thấu kính</td><td>Cùng phía với vật</td></tr>
-    <tr><td><b>Chiều</b> (vật thật, 1 thấu kính)</td><td>Ngược chiều vật</td><td>Cùng chiều vật</td></tr>
-    <tr><td><b>Tính toán</b> (quy ước dấu)</td><td>d' &gt; 0, k &lt; 0</td><td>d' &lt; 0, k &gt; 0</td></tr>
-  </table></div>
-  <p><b>Mẹo nhớ:</b> thật thì <b>ngược</b>, ảo thì <b>cùng chiều</b>.</p>
-</section>
-
-<section class="card">
-  <h2>Tổng hợp các trường hợp (dòng tô vàng là trường hợp đang xem)</h2>
-  <div class="tbl"><table id="cases">
-    <tr><th>Thấu kính</th><th>Vị trí vật</th><th>Ảnh</th></tr>
-    <tr data-c="a"><td>Hội tụ</td><td>d &gt; 2f</td><td>Thật, ngược chiều, nhỏ hơn vật</td></tr>
-    <tr data-c="b"><td>Hội tụ</td><td>d = 2f</td><td>Thật, ngược chiều, bằng vật (d' = 2f)</td></tr>
-    <tr data-c="c"><td>Hội tụ</td><td>f &lt; d &lt; 2f</td><td>Thật, ngược chiều, lớn hơn vật</td></tr>
-    <tr data-c="d"><td>Hội tụ</td><td>d = f</td><td>Tia ló song song, không có ảnh (ảnh ở vô cực)</td></tr>
-    <tr data-c="e"><td>Hội tụ</td><td>d &lt; f</td><td>Ảo, cùng chiều, lớn hơn vật</td></tr>
-    <tr data-c="p"><td>Phân kỳ</td><td>mọi d</td><td>Ảo, cùng chiều, nhỏ hơn vật, nằm trong khoảng tiêu cự</td></tr>
-  </table></div>
-  <p>Công thức chung (quy ước dấu): <span class="math box">1/f = 1/d + 1/d'</span> &nbsp; <span class="math box">k = −d'/d</span></p>
-  <p class="sub">Hội tụ: f &gt; 0. Phân kỳ: f &lt; 0. Ảnh thật: d' &gt; 0. Ảnh ảo: d' &lt; 0. |h'| = |k|·h.</p>
-</section>
+<div id="hBot">
+<div id="extra"></div>
+<span id="hint">Kéo để xoay · chạm vào hình hoặc nhãn để xem</span>
+<div><button id="zBack">← Lùi</button><button id="bNote">📌 Cần nhớ</button><button id="zNext" class="pri">Phóng to →</button></div>
+<div><button id="zAuto" class="mini">▶ Tự zoom</button><button id="bMore" class="mini">⌄ Lý thuyết &amp; bài tập</button></div>
 </div>
+<div id="dlg" role="dialog" aria-labelledby="dTitle" hidden></div>
+</div>
+<main id="more">
+<h2 style="margin-top:22px">Lý thuyết &amp; bài tập</h2><p class="mut">Bấm vào từng mục để mở.</p>
 
+
+<style>.tip{border-left:4px solid var(--acc)}#ladder{background:var(--soft);border-radius:12px;min-height:150px}</style>
+<details id="congthuc"><summary><small>CÔNG THỨC</small>Đếm gạch là ra H = 2A + 3G</summary>
+<p>A chỉ bắt cặp với T bằng <b>2 liên kết hydrogen</b>. G chỉ bắt cặp với C bằng <b>3 liên kết hydrogen</b>. Ráp thử từng cặp rồi nhìn số nhảy. <span class="mut">(C là cytosine, sách cũ ghi X.)</span></p>
+<div class="row">
+<button id="addAT">+ cặp A–T (2 gạch)</button><button id="addGC">+ cặp G–C (3 gạch)</button><button id="delP">− bớt 1</button><button id="cycle">Mẫu 1 chu kỳ (10 cặp)</button><button id="clr">Xóa hết</button>
+</div>
+<div class="scroll" id="ladder"></div>
+<div class="grid" id="stats" style="margin-top:10px"></div>
+<h3>4 câu thần chú</h3>
+<div class="grid">
+<div class="box tip"><b>2 và 3</b><br>A=T hai gạch, G≡C ba gạch. Nên H = 2×A + 3×G.</div>
+<div class="box tip"><b>3,4 → 34 → 20</b><br>Một bậc thang cao 3,4 Å. Mười bậc là một vòng 34 Å. Bề ngang 20 Å.</div>
+<div class="box tip"><b>Một nửa</b><br>A = T, G = C nên A + G = N/2 (tức %A + %G = 50%).</div>
+<div class="box tip"><b>Đi tắt: H = N + G</b><br>Vì 2A + 3G = 2(A+G) + G, mà 2(A+G) = N.</div>
+</div>
+<p class="mut"><b>Chia 2 ở đâu?</b> N là số nucleotide của cả 2 mạch. Chiều dài chỉ tính dọc theo 1 mạch, nên L = N/2 × 3,4 Å.</p>
+<h3>Máy giải nhanh</h3>
+<div class="row"><label>N = <input id="inN" type="number" min="20" step="2" value="3000" style="width:110px"></label><label>%A = <input id="inA" type="number" min="0" max="50" value="20" style="width:90px"></label></div>
+<div id="solve" class="box"></div>
+</details>
+
+<style>#repl g{transition:transform .7s ease,opacity .7s ease}#repl{background:var(--soft);border-radius:12px;width:100%}</style>
+<details id="taiban"><summary><small>BÀI 39</small>Tái bản DNA: 1 thành 2</summary>
+<p class="mut">Diễn ra trong nhân (hoặc vùng nhân), trước khi tế bào phân chia.</p>
+<div class="row" id="rSteps"><button data-s="0" class="on">DNA mẹ</button><button data-s="1">① Tháo xoắn</button><button data-s="2">② Bắt cặp</button><button data-s="3">③ Xoắn lại</button></div>
+<svg id="repl" viewBox="0 0 360 290" role="img" aria-label="Mô phỏng tái bản DNA"></svg>
+<p id="rText" class="box"></p>
+<p><b>Nhớ 3 chữ:</b> <b>khuôn mẫu</b> (mỗi mạch cũ làm khuôn), <b>bổ sung</b> (A–T, G–C), <b>bán bảo toàn</b> (mỗi DNA con giữ 1 mạch cũ, thêm 1 mạch mới).</p>
+<p class="mut">Mở rộng cho bài tập: sau k lần tái bản có 2<sup>k</sup> phân tử DNA; môi trường cung cấp N × (2<sup>k</sup> − 1) nucleotide.</p>
+</details>
+
+<details id="phienma"><summary><small>BÀI 39</small>Phiên mã: chép gene ra mRNA</summary>
+<p>RNA polymerase đọc <b>mạch gốc 3'→5'</b> và nối nucleotide thành mRNA theo chiều <b>5'→3'</b>.<br>Luật ghép: <b>A→U, T→A, G→C, C→G</b>. RNA không có T.</p>
+<div class="scroll" id="tx"></div>
+<div class="row"><button id="txStep" class="pri">Gắn 1 nucleotide</button><button id="txAll">Chạy hết</button><button id="txReset">Làm lại</button><span class="mut" id="txPhase"></span></div>
+<table><tr><th>RNA</th><th>Hình dạng</th><th>Việc làm</th></tr>
+<tr><td><b>mRNA</b> (thông tin)</td><td>mạch thẳng</td><td>làm khuôn để tổng hợp chuỗi polypeptide</td></tr>
+<tr><td><b>tRNA</b> (vận chuyển)</td><td>ba thùy</td><td>chở amino acid đến ribosome</td></tr>
+<tr><td><b>rRNA</b> (ribosome)</td><td>nhiều đoạn bắt cặp</td><td>cùng protein tạo nên ribosome</td></tr></table>
+<h3>DNA khác RNA</h3>
+<table><tr><th></th><th>DNA</th><th>RNA</th></tr><tr><td>Số mạch</td><td>2</td><td>thường 1</td></tr><tr><td>Đường</td><td>deoxyribose C₅H₁₀O₄</td><td>ribose C₅H₁₀O₅</td></tr><tr><td>Base</td><td>A, T, G, C</td><td>A, U, G, C</td></tr></table>
+</details>
+
+<details id="dichma"><summary><small>BÀI 40</small>Dịch mã: đọc 3 chữ, gắn 1 amino acid</summary>
+<p>Mỗi bộ ba trên mRNA là một <b>codon</b>. Có 4³ = <b>64</b> codon: <b>61</b> mã hóa 20 loại amino acid, <b>3</b> codon kết thúc (UAA, UAG, UGA). <b>AUG</b> là mở đầu (Met).</p>
+<div class="scroll" id="tl"></div>
+<div class="row"><button id="tlStep" class="pri">Ribosome tiến 1 bước</button><button id="tlReset">Làm lại</button></div>
+<p class="box" id="tlText"></p>
+<div id="chain" style="min-height:40px"></div>
+<h3>Từ gene đến tính trạng</h3>
+<div class="box" style="text-align:center;font-weight:700">Gene (DNA) —<span class="mut">phiên mã</span>→ mRNA —<span class="mut">dịch mã</span>→ Protein → Tính trạng</div>
+<p class="mut">Gene không tạo ra tính trạng trực tiếp: phải đi qua phiên mã và dịch mã.</p>
+<p class="mut">Mẹo đếm (mở rộng): gene N nucleotide → mRNA có N/2 ribonucleotide → N/6 codon → protein hoàn chỉnh có N/6 − 2 amino acid (bỏ codon kết thúc và Met mở đầu).</p>
+</details>
+
+<details id="dotbien"><summary><small>BÀI 41</small>Đột biến gene: phá thử một chữ</summary>
+<p>Đột biến gene là biến đổi trong cấu trúc của gene. <b>Đột biến điểm</b> chỉ liên quan đến <b>1 cặp nucleotide</b>. Hình dưới ghi mạch bổ sung (giống mRNA, chỉ khác T thay U).</p>
+<div class="row">
+<select id="mType"><option value="sub">Thay thế 1 cặp</option><option value="del">Mất 1 cặp</option><option value="ins">Thêm 1 cặp</option></select>
+<label>ở vị trí <select id="mPos"></select></label>
+<label id="mBaseL">base mới <select id="mBase"><option>A</option><option>T</option><option>G</option><option selected>C</option></select></label>
+</div>
+<div class="row"><span class="mut">Thử nhanh:</span><button data-p="sub,6,C">Đổi mà như không</button><button data-p="sub,10,T">Dừng sớm</button><button data-p="del,4,A">Mất 1 cặp</button><button data-p="ins,4,A">Thêm 1 cặp</button></div>
+<div class="scroll" id="mSeq"></div>
+<div id="mOut"></div>
+<table><tr><th>Dạng</th><th>N</th><th>Chiều dài</th><th>Liên kết H</th></tr>
+<tr><td>Mất 1 cặp</td><td>−2</td><td>−3,4 Å</td><td>−2 (A–T) hoặc −3 (G–C)</td></tr>
+<tr><td>Thêm 1 cặp</td><td>+2</td><td>+3,4 Å</td><td>+2 hoặc +3</td></tr>
+<tr><td>Thay thế</td><td>0</td><td>0</td><td>A–T→G–C: +1<br>G–C→A–T: −1<br>A–T↔T–A, G–C↔C–G: 0</td></tr></table>
+<h3>Nên biết thêm</h3>
+<ul>
+<li>Tác nhân vật lí, hóa học (hoặc con người chủ động gây) làm tăng tần số đột biến. Bình thường tần số rất thấp, cỡ 10⁻⁶ đến 10⁻⁴.</li>
+<li>Đột biến gene di truyền được, vô hướng, tạo ra allele mới.</li>
+<li>Có thể có lợi, có hại hoặc trung tính tùy gene và môi trường. Phần lớn là lặn và có hại (ví dụ bạch tạng).</li>
+<li>Có lợi: giống lúa CM5 năng suất cao, chịu mặn; nấm sợi cho nhiều penicillin nhờ chiếu tia gamma.</li>
+<li>Nhóm máu ABO: 3 allele Iᴬ, Iᴮ, Iᴼ → 6 kiểu gene, 4 nhóm máu.</li>
+</ul>
+</details>
+
+<style>.opt{display:block;width:100%;text-align:left;margin:6px 0}.opt.ok{background:var(--G);color:#fff}.opt.no{background:var(--A);color:#fff}</style>
+<details id="quiz"><summary><small>TỰ KIỂM TRA</small>12 câu lý thuyết + bài tính vô hạn</summary>
+<p class="mut" id="qScore"></p>
+<div id="qBox"></div>
+<div class="row"><button id="qNext" class="pri">Câu tiếp →</button><button id="qReset">Làm lại từ đầu</button></div>
+<h3>Bài tính ngẫu nhiên</h3>
+<div class="box" id="ex"></div>
+<div class="row"><button id="exShow">Xem lời giải</button><button id="exNew" class="pri">Đề khác</button></div>
+<div id="exSol"></div>
+</details>
+</main>
 <script>
-const $ = id => document.getElementById(id);
-const NS = "http://www.w3.org/2000/svg";
-const A_LENS = 4;            // bán kính thấu kính (cm) dùng để tính vệt sáng trên màn
-let pk = false, step = 1;
-
-function el(parent, tag, attrs, text) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (text !== undefined) e.textContent = text;
-  parent.appendChild(e);
-  return e;
+const $=id=>document.getElementById(id);
+const fmt=x=>(Math.round(x*10)/10).toLocaleString('vi-VN');
+const COMP={A:'T',T:'A',G:'C',C:'G'};
+const COL=b=>`var(--${b})`;
+const txt=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="var(--ink)" ${o}>${s}</text>`;
+const base=(x,y,b,r=10)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${COL(b)}"/>`+txt(x,y+4,b,'style="fill:#fff;font-weight:700"');
+/* ===== 2A+3G ===== */
+let pairs=['A','G','T','C'];
+function drawLadder(){
+  const w=Math.max(340,pairs.length*34+20);let s='';
+  pairs.forEach((b,i)=>{const x=27+i*34,n=(b==='A'||b==='T')?2:3;s+=base(x,34,b,13)+base(x,104,COMP[b],13);
+    for(let k=0;k<n;k++){const dx=(k-(n-1)/2)*7;s+=`<line x1="${x+dx}" y1="50" x2="${x+dx}" y2="88" stroke="var(--ink)" stroke-width="2.5"/>`}
+    s+=txt(x,135,n,'style="font-weight:800"');if(i%10===9)s+=`<line x1="${x+17}" y1="12" x2="${x+17}" y2="140" stroke="var(--acc)" stroke-dasharray="4 3"/>`});
+  $('ladder').innerHTML=pairs.length?`<svg width="${w}" height="150" style="max-width:none">${s}</svg>`:'<p class="mut" style="padding:50px;text-align:center">Bấm + để ráp cặp đầu tiên</p>';
+  const at=pairs.filter(b=>b==='A'||b==='T').length,gc=pairs.length-at,N=2*pairs.length;
+  $('stats').innerHTML=[['Tổng nucleotide N',N,`${pairs.length} cặp × 2`],['A = T',at,'số cặp A–T'],['G = C',gc,'số cặp G–C'],
+   ['Liên kết H',2*at+3*gc,`2×${at} + 3×${gc}`],['Chiều dài L',fmt(pairs.length*3.4)+' Å',`${pairs.length} cặp × 3,4`],['Số chu kỳ',fmt(pairs.length/10),`N ÷ 20`]]
+   .map(a=>`<div class="box"><span class="mut">${a[0]}</span><b class="big">${a[1]}</b><span class="mut">${a[2]}</span></div>`).join('');
 }
-// số kiểu Việt Nam: dấu phẩy thập phân, bỏ số 0 thừa
-const n = x => String(Math.round(x * 100) / 100).replace('.', ',').replace('-', '−');
-const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
-const niceStep = range => [1, 2, 5, 10, 20, 50].find(s => range / s <= 14) || 100;
+const add=b=>{if(pairs.length<40){pairs.push(b);drawLadder();$('ladder').scrollLeft=1e5}};
+$('addAT').onclick=()=>add(Math.random()<.5?'A':'T');$('addGC').onclick=()=>add(Math.random()<.5?'G':'C');
+$('delP').onclick=()=>{pairs.pop();drawLadder()};$('clr').onclick=()=>{pairs=[];drawLadder()};
+$('cycle').onclick=()=>{pairs='ATGCGATTCG'.split('');drawLadder()};drawLadder();
+function steps(N,A){const G=N/2-A;return `T = A = <b>${A}</b><br>G = C = N/2 − A = ${N/2} − ${A} = <b>${G}</b><br>H = 2A + 3G = 2×${A} + 3×${G} = <b>${2*A+3*G}</b><br>L = N/2 × 3,4 = <b>${fmt(N/2*3.4)} Å</b><br>Số chu kỳ = N/20 = <b>${fmt(N/20)}</b>`}
+function solve(){const N=+$('inN').value,p=+$('inA').value,A=N*p/100;
+  const ok=N>0&&N%2===0&&p>=0&&p<=50&&Math.abs(A-Math.round(A))<1e-9;
+  $('solve').innerHTML=ok?steps(N,Math.round(A))+`<br><span class="mut">Khối lượng (mở rộng, 300 amu/nucleotide): ${fmt(N*300)} amu</span>`:'Số chưa hợp lệ: N phải chẵn, %A từ 0 đến 50 và cho ra số nucleotide nguyên.';}
+$('inN').oninput=$('inA').oninput=solve;solve();
 
-// Toán có dấu: f < 0 là phân kỳ, di < 0 là ảnh ảo
-function state() {
-  const d = +$('d').value, F = +$('f').value, h = +$('h').value;
-  const f = pk ? -F : F;
-  const inf = Math.abs(d - f) < 1e-9;
-  const di = inf ? Infinity : d * f / (d - f);
-  const k = inf ? Infinity : -di / d;
-  return { d, F, f, h, inf, di, k, real: !inf && di > 0 };
+/* ===== TÁI BẢN ===== */
+const RS='ATGCGTAC';
+function strand(seq,y,fresh,up){return `<line x1="34" y1="${y}" x2="326" y2="${y}" stroke="var(--${fresh?'acc':'mut'})" stroke-width="6" ${fresh?'stroke-dasharray="10 4"':''}/>`+seq.split('').map((b,i)=>{const x=54+i*36;return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+(up?-20:20)}" stroke="${COL(b)}" stroke-width="4"/>`+base(x,y+(up?-22:22),b)}).join('')}
+const RC=RS.split('').map(b=>COMP[b]).join('');
+$('repl').innerHTML=`<g id="o1">${strand(RS,0,false,false)}</g><g id="n1">${strand(RC,0,true,true)}</g><g id="n2">${strand(RS,0,true,false)}</g><g id="o2">${strand(RC,0,false,true)}</g>${txt(100,286,'▬ mạch cũ','style="fill:var(--mut)"')}${txt(250,286,'┅ mạch mới','style="fill:var(--acc)"')}`;
+const RT=['Một phân tử DNA mẹ gồm 2 mạch bổ sung nhau.','① DNA tháo xoắn, 2 mạch tách nhau ra. Mỗi mạch sẽ làm khuôn.','② Nucleotide tự do trong môi trường bắt cặp với mạch khuôn: A–T (2 liên kết H), G–C (3 liên kết H).','③ Được 2 DNA con giống hệt mẹ, mỗi phân tử gồm 1 mạch cũ + 1 mạch mới, rồi xoắn lại.'];
+function repl(s){
+  const Y=[[111,155,155,111],[55,220,220,55],[35,104,166,235],[35,104,166,235]][s];
+  [['o1',Y[0],1],['n1',Y[1],s>1],['n2',Y[2],s>1],['o2',Y[3],1]].forEach(([id,y,v])=>{$(id).style.transform=`translateY(${y}px)`;$(id).style.opacity=v?1:0});
+  $('rText').textContent=RT[s];[...$('rSteps').children].forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
 }
+$('rSteps').onclick=e=>{if(e.target.dataset.s)repl(+e.target.dataset.s)};repl(0);
 
-// proofStep = 0: hình chính; 1..3: hình chứng minh, tô cặp tam giác tương ứng
-function draw(st, id, proofStep) {
-  const { d, F, f, h, inf, di, k, real } = st;
-  const svg = $(id);
-  svg.innerHTML = '';
-  const narrow = window.innerWidth < 640;
-  const W = narrow ? 440 : 960, H = narrow ? 400 : 440;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const scrOn = !proofStep && $('scr').checked, s = +$('s').value;
-  const showRay3 = !proofStep && $('ray3').checked;
+/* ===== PHIÊN MÃ + DỊCH MÃ ===== */
+const GENE='ATGGCTTTCGGAAAATAA';
+const rna=s=>s.replaceAll('T','U');
+const nt=(b,cls='')=>`<span class="nt ${b||'e'} ${cls}">${b||''}</span>`;
+const row=(label,arr,f=()=>'')=>`<div class="seq"><span class="l">${label}</span>${arr.map((b,i)=>nt(b,(i%3===2?'g3 ':'')+f(i))).join('')}</div>`;
+let tn=0,tt=null;
+function tx(){
+  const coding=GENE.split(''),temp=coding.map(b=>COMP[b]),m=rna(GENE).split('').map((b,i)=>i<tn?b:'');
+  $('tx').innerHTML=row("DNA 5'→3'",coding)+row("Mạch gốc 3'→5'",temp,i=>i===tn?'mark':'')+row("mRNA 5'→3'",m,i=>i===tn-1?'mark':'');
+  $('txPhase').textContent=tn===0?'Khởi đầu: enzyme bám vào, gene tháo xoắn':tn<GENE.length?`Kéo dài: ${tn}/${GENE.length}`:'Kết thúc: mRNA rời khỏi gene, ra tế bào chất';
+  $('txStep').disabled=$('txAll').disabled=tn>=GENE.length;
+}
+$('txStep').onclick=()=>{tn++;tx()};
+$('txAll').onclick=()=>{clearInterval(tt);tt=setInterval(()=>{if(tn>=GENE.length)return clearInterval(tt);tn++;tx()},220)};
+$('txReset').onclick=()=>{clearInterval(tt);tn=0;tx()};tx();
 
-  // khung nhìn tự co giãn, làm tròn lên bội số 10 cm cho đỡ giật
-  const far = Math.max(d, 2 * F, inf ? 0 : Math.abs(di), scrOn ? s : 0);
-  const halfX = Math.min(150, Math.ceil(far * 1.1 / 10) * 10);
-  const hi = inf ? h : Math.abs(k * h);
-  const halfY = Math.min(40, Math.max(6, Math.ceil(Math.max(h, hi) * 1.3 / 2) * 2));
-  const sx = (W / 2 - 8) / halfX, sy = (H / 2 - 30) / halfY;
-  const X = x => W / 2 + x * sx, Y = y => H / 2 - y * sy;
+const AAs='Phe Phe Leu Leu Ser Ser Ser Ser Tyr Tyr KT KT Cys Cys KT Trp Leu Leu Leu Leu Pro Pro Pro Pro His His Gln Gln Arg Arg Arg Arg Ile Ile Ile Met Thr Thr Thr Thr Asn Asn Lys Lys Ser Ser Arg Arg Val Val Val Val Ala Ala Ala Ala Asp Asp Glu Glu Gly Gly Gly Gly'.split(' ');
+const aa=c=>{const q='UCAG';return AAs[q.indexOf(c[0])*16+q.indexOf(c[1])*4+q.indexOf(c[2])]};
+const codons=s=>s.match(/.{3}/g)||[];
+let step=0;
+function tl(){
+  const cs=codons(rna(GENE)),cur=step-1,pep=cs.slice(0,Math.min(step,cs.length-1)).map(aa);
+  const anti=c=>c.split('').map(b=>({A:'U',U:'A',G:'C',C:'G'})[b]).join('');
+  $('tl').innerHTML=row('mRNA',rna(GENE).split(''),i=>step===0?'':Math.floor(i/3)===cur?'mark':'dim');
+  $('chain').innerHTML=pep.map(a=>`<span class="aa">${a}</span>`).join('');
+  $('tlText').innerHTML=step===0?'<b>Chuẩn bị:</b> cần mRNA (khuôn), ribosome (nơi ráp), tRNA (người chở), amino acid (nguyên liệu).':
+   step===1?`<b>Mở đầu:</b> ribosome gắn vào mRNA, tRNA có bộ ba đối mã <b>UAC</b> khớp codon <b>AUG</b>, mang Met.`:
+   step<cs.length?`<b>Kéo dài:</b> codon <b>${cs[cur]}</b> ↔ đối mã <b>${anti(cs[cur])}</b> → gắn <b>${aa(cs[cur])}</b> bằng liên kết peptide.`:
+   `<b>Kết thúc:</b> gặp <b>${cs[cur]}</b> (không có amino acid nào), ribosome rời ra, chuỗi polypeptide được giải phóng. Met mở đầu thường bị cắt đi.`;
+  $('tlStep').disabled=step>=cs.length;
+}
+$('tlStep').onclick=()=>{step++;tl()};$('tlReset').onclick=()=>{step=0;tl()};tl();
 
-  // lưới
-  const gx = niceStep(2 * halfX), gy = niceStep(2 * halfY);
-  if ($('grid').checked) {
-    for (let x = -Math.floor(halfX / gx) * gx; x <= halfX; x += gx)
-      el(svg, 'line', { x1: X(x), y1: 0, x2: X(x), y2: H, stroke: '#e2e8f0' });
-    for (let y = -Math.floor(halfY / gy) * gy; y <= halfY; y += gy)
-      el(svg, 'line', { x1: 0, y1: Y(y), x2: W, y2: Y(y), stroke: '#e2e8f0' });
+/* ===== ĐỘT BIẾN ===== */
+$('mPos').innerHTML=GENE.split('').map((b,i)=>`<option value="${i+1}" ${i===5?'selected':''}>${i+1} (${b})</option>`).join('');
+function protein(dna){const m=rna(dna);if(!m.startsWith('AUG'))return{p:[],stop:false,nostart:true};const p=[];for(const c of codons(m)){const a=aa(c);if(a==='KT')return{p,stop:true};p.push(a)}return{p,stop:false}}
+const hb=s=>s.split('').reduce((t,b)=>t+(b==='A'||b==='T'?2:3),0);
+function mut(){
+  const t=$('mType').value,i=+$('mPos').value-1,b=$('mBase').value;
+  $('mBaseL').style.display=t==='del'?'none':'';
+  const after=t==='del'?GENE.slice(0,i)+GENE.slice(i+1):t==='ins'?GENE.slice(0,i)+b+GENE.slice(i):GENE.slice(0,i)+b+GENE.slice(i+1);
+  $('mSeq').innerHTML=row('Trước',GENE.split(''),k=>t!=='ins'&&k===i?'mark':'')+row('Sau',after.split(''),k=>t!=='del'&&k===i?'mark':'');
+  const a=protein(GENE),z=protein(after),dN=2*(after.length-GENE.length),dH=hb(after)-hb(GENE),sg=x=>x>0?'+'+fmt(x):x<0?'−'+fmt(-x):'0';
+  const show=r=>r.nostart?'<i>mất codon mở đầu AUG nên không dịch mã bình thường được</i>':r.p.map(x=>`<span class="aa">${x}</span>`).join('')+(r.stop?' ⛔':' <i>… chưa gặp codon kết thúc</i>');
+  const same=!z.nostart&&a.p.join()===z.p.join()&&z.stop;
+  const verdict=after===GENE?'Base mới trùng base cũ: chưa có gì thay đổi.':same?'Protein không đổi: codon mới vẫn mã hóa cùng amino acid.':t!=='sub'?'Khung đọc bị lệch từ chỗ đột biến trở đi.':!z.nostart&&z.stop&&z.p.length<a.p.length?'Xuất hiện codon kết thúc sớm: chuỗi bị cụt.':'Protein bị thay đổi.';
+  $('mOut').innerHTML=`<div class="grid"><div class="box"><span class="mut">ΔN</span><b class="big">${sg(dN)}</b></div><div class="box"><span class="mut">Δ chiều dài</span><b class="big">${sg(dN/2*3.4)} Å</b></div><div class="box"><span class="mut">Δ liên kết H</span><b class="big">${sg(dH)}</b></div></div><p>Trước: ${show(a)}<br>Sau: ${show(z)}</p><p class="box"><b>${verdict}</b></p>`;
+}
+['mType','mPos','mBase'].forEach(id=>$(id).onchange=mut);
+document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{const[t,p,b]=x.dataset.p.split(',');$('mType').value=t;$('mPos').value=p;$('mBase').value=b;mut()});mut();
+
+/* ===== QUIZ ===== (đáp án đúng đứng đầu, sẽ được xáo trộn) */
+const Q=[
+['Nucleic acid được cấu tạo từ các nguyên tố nào?',['C, H, O, N, P','C, H, O, N, S','C, H, O','C, H, N, P, K'],'Nhớ CHONP.'],
+['Gene là gì?',['Một đoạn DNA mang chức năng di truyền xác định','Một phân tử protein','Toàn bộ DNA trong nhân','Một loại RNA'],'Gene cho ra RNA hoặc chuỗi polypeptide.'],
+['Một chu kỳ xoắn của DNA dài bao nhiêu và gồm mấy cặp?',['34 Å, 10 cặp','3,4 Å, 10 cặp','34 Å, 20 cặp','20 Å, 10 cặp'],'3,4 Å mỗi cặp × 10 cặp = 34 Å.'],
+['Mạch gốc có đoạn 3′-TAC GGA-5′. mRNA là?',['5′-AUG CCU-3′','5′-ATG CCT-3′','5′-UAC GGA-3′','5′-AUG GGU-3′'],'T→A, A→U, C→G, G→C. RNA không có T.'],
+['DNA con sau tái bản gồm:',['1 mạch cũ và 1 mạch mới','2 mạch mới','2 mạch cũ','các đoạn cũ mới xen ngẫu nhiên'],'Nguyên tắc bán bảo toàn.'],
+['RNA nào vận chuyển amino acid?',['tRNA','mRNA','rRNA','cả ba như nhau'],'t = transfer, vận chuyển.'],
+['Số codon mã hóa amino acid là:',['61','64','20','3'],'64 codon trừ 3 codon kết thúc.'],
+['Codon mở đầu là:',['AUG','UAA','UGA','UAG'],'AUG mã hóa Met. Ba cái còn lại là kết thúc.'],
+['Sơ đồ đúng là:',['Gene → mRNA → protein → tính trạng','Gene → protein → mRNA → tính trạng','mRNA → gene → protein → tính trạng','Protein → gene → tính trạng'],'Phiên mã trước, dịch mã sau.'],
+['Thay cặp A–T bằng G–C thì:',['H tăng 1, chiều dài không đổi','H giảm 1, chiều dài không đổi','H tăng 1, dài thêm 3,4 Å','không đổi gì'],'2 gạch thành 3 gạch, số cặp giữ nguyên.'],
+['Gene ngắn đi 3,4 Å và mất 3 liên kết hydrogen. Đó là:',['mất 1 cặp G–C','mất 1 cặp A–T','thay A–T bằng G–C','thêm 1 cặp G–C'],'Ngắn đi 1 bậc, mất 3 gạch.'],
+['Phát biểu đúng về đột biến gene:',['Có thể có lợi, có hại hoặc trung tính','Luôn có hại','Luôn có lợi','Không di truyền được'],'Tùy chức năng gene và môi trường.']];
+let qi=0,score=0,done=0,order=[];
+function quiz(){
+  if(qi>=Q.length){$('qBox').innerHTML=`<div class="box"><b class="big">${score}/${Q.length}</b>${score>=10?'Chắc bài rồi.':'Ôn lại phần sai rồi làm thêm lượt nữa.'}</div>`;$('qNext').disabled=true;return}
+  const q=Q[qi];order=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);
+  $('qScore').textContent=`Câu ${qi+1}/${Q.length} · đúng ${score}/${done}`;$('qNext').disabled=true;
+  $('qBox').innerHTML=`<p><b>${q[0]}</b></p>`+order.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('')+'<p id="qWhy" class="mut"></p>';
+}
+$('qBox').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;done++;if(i==='0')score++;
+  $('qBox').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.i==='0')b.classList.add('ok');else if(b===e.target)b.classList.add('no')});
+  $('qWhy').textContent=(i==='0'?'Đúng. ':'Chưa đúng. ')+Q[qi][2];$('qScore').textContent=`Câu ${qi+1}/${Q.length} · đúng ${score}/${done}`;$('qNext').disabled=false};
+$('qNext').onclick=()=>{qi++;quiz()};$('qReset').onclick=()=>{qi=score=done=0;quiz()};quiz();
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let ex;
+function newEx(){const N=R(12,30)*100,A=N*R(3,8)*5/100,k=R(0,2),G=N/2-A;
+  const q=[`Một gene có N = ${N} nucleotide, trong đó A = ${A}.`,`Một gene dài ${fmt(N/2*3.4)} Å, có A = ${A}.`,`Một gene có ${2*A+3*G} liên kết hydrogen, có A = ${A}.`][k];
+  const pre=[``,`N = 2L/3,4 = <b>${N}</b><br>`,`H = 2A + 3G → G = (${2*A+3*G} − 2×${A}) / 3 = ${G}<br>N = 2(A + G) = <b>${N}</b><br>`][k];
+  ex=pre+steps(N,A);$('ex').innerHTML=q+' Tính số nucleotide mỗi loại, số liên kết H, chiều dài và số chu kỳ.';$('exSol').innerHTML=''}
+$('exNew').onclick=newEx;$('exShow').onclick=()=>$('exSol').innerHTML=`<p class="box">${ex}</p>`;newEx();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>setTimeout(()=>{const m=document.getElementById('vMsg');if(m)m.textContent='Không tải được phần 3D, thử tải lại trang khi có mạng. Lý thuyết ở dưới vẫn dùng được.'},9000)</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+const MOL={"A":{"a":[["N","B",6.19,1.28,0.11],["C","B",5.16,0.36,-0.02],["N","B",5.47,-0.96,-0.01],["C","B",4.46,-1.85,-0.15],["N","B",3.14,-1.62,-0.29],["C","B",2.89,-0.3,-0.28],["C","B",3.81,0.73,-0.15],["N","B",3.17,1.96,-0.17],["C","B",1.89,1.67,-0.32],["N","B",1.67,0.32,-0.39],["C","S",0.41,-0.36,-0.53],["C","S",-0.1,-0.97,0.77],["C","S",-1.58,-1.09,0.49],["O","S",-1.82,-2.32,-0.19],["C","S",-1.88,0.09,-0.44],["C","S",-2.62,1.23,0.25],["O","P",-3.82,0.84,0.91],["P","P",-4.93,0.02,0.1],["O","P",-4.52,-1.35,-0.34],["O","P",-5.38,0.97,-1.09],["O","P",-6.2,0.08,1.06],["O","S",-0.61,0.58,-0.93],["H","B",5.87,2.19,0.43],["H","B",7.0,0.88,0.56],["H","B",4.76,-2.9,-0.14],["H","B",1.09,2.39,-0.39],["H","S",0.51,-1.11,-1.33],["H","S",0.39,-1.92,1.0],["H","S",0.06,-0.28,1.6],["H","S",-2.17,-1.11,1.41],["H","S",-2.79,-2.38,-0.33],["H","S",-2.44,-0.24,-1.31],["H","S",-1.97,1.7,0.99],["H","S",-2.86,2.02,-0.48],["H","P",-5.89,0.48,-1.76],["H","P",-6.38,1.0,1.35]],"b":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[12,14],[14,15],[15,16],[16,17],[17,18],[17,19],[17,20],[14,21],[6,1],[21,10],[9,5],[0,22],[0,23],[3,24],[8,25],[10,26],[11,27],[11,28],[12,29],[13,30],[14,31],[15,32],[15,33],[19,34],[20,35]]},"T":{"a":[["C","B",5.46,-0.82,-0.66],["C","B",4.19,-0.11,-0.3],["C","B",2.98,-0.68,-0.27],["N","B",1.84,0.01,0.07],["C","S",0.56,-0.69,0.06],["C","S",-0.19,-0.73,1.38],["C","S",-1.61,-0.95,0.92],["O","S",-1.82,-2.35,0.71],["C","S",-1.66,-0.21,-0.43],["C","S",-2.29,1.18,-0.32],["O","P",-3.61,1.14,0.22],["P","P",-4.76,0.44,-0.64],["O","P",-4.86,0.79,-2.08],["O","P",-4.58,-1.12,-0.34],["O","P",-6.07,0.76,0.21],["O","S",-0.31,-0.09,-0.91],["C","B",1.87,1.36,0.4],["O","B",0.9,2.04,0.72],["N","B",3.12,1.94,0.37],["C","B",4.29,1.33,0.06],["O","B",5.36,1.92,0.07],["H","B",5.92,-0.35,-1.53],["H","B",6.17,-0.79,0.17],["H","B",5.27,-1.87,-0.91],["H","B",2.87,-1.73,-0.53],["H","S",0.72,-1.73,-0.29],["H","S",-0.13,0.21,1.92],["H","S",0.19,-1.53,2.03],["H","S",-2.35,-0.61,1.65],["H","S",-2.75,-2.45,0.45],["H","S",-2.21,-0.8,-1.17],["H","S",-2.31,1.67,-1.3],["H","S",-1.69,1.82,0.33],["H","P",-5.3,-1.62,-0.78],["H","P",-6.36,1.68,0.07],["H","B",3.16,2.92,0.61]],"b":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[6,8],[8,9],[9,10],[10,11],[11,12],[11,13],[11,14],[8,15],[3,16],[16,17],[16,18],[18,19],[19,20],[19,1],[15,4],[0,21],[0,22],[0,23],[2,24],[4,25],[5,26],[5,27],[6,28],[7,29],[8,30],[9,31],[9,32],[13,33],[14,34],[18,35]]},"G":{"a":[["N","B",5.62,1.51,-0.01],["C","B",4.73,0.49,-0.05],["N","B",3.49,0.69,0.3],["C","B",2.72,-0.42,0.22],["C","B",3.1,-1.69,-0.17],["N","B",2.04,-2.56,-0.13],["C","B",1.03,-1.82,0.3],["N","B",1.39,-0.52,0.5],["C","S",0.55,0.58,0.94],["C","S",0.2,1.56,-0.17],["C","S",-1.14,1.07,-0.64],["O","S",-1.87,2.09,-1.29],["C","S",-1.77,0.62,0.67],["C","S",-2.9,-0.38,0.49],["O","P",-3.94,0.2,-0.28],["P","P",-5.28,-0.67,-0.44],["O","P",-5.1,-2.07,-0.89],["O","P",-6.23,0.24,-1.34],["O","P",-6.01,-0.56,0.97],["O","S",-0.7,0.06,1.45],["C","B",4.47,-1.9,-0.56],["O","B",4.96,-2.95,-0.95],["N","B",5.23,-0.74,-0.45],["H","B",6.56,1.28,0.27],["H","B",5.25,2.32,0.48],["H","B",0.02,-2.19,0.47],["H","S",1.07,1.07,1.77],["H","S",0.1,2.58,0.24],["H","S",0.94,1.62,-0.98],["H","S",-1.01,0.22,-1.33],["H","S",-2.75,1.73,-1.48],["H","S",-2.16,1.5,1.21],["H","S",-2.54,-1.28,-0.01],["H","S",-3.29,-0.68,1.47],["H","P",-6.37,1.11,-0.93],["H","P",-6.62,-1.32,1.08],["H","B",6.18,-0.82,-0.75]],"b":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[10,12],[12,13],[13,14],[14,15],[15,16],[15,17],[15,18],[12,19],[4,20],[20,21],[20,22],[22,1],[7,3],[19,8],[0,23],[0,24],[6,25],[8,26],[9,27],[9,28],[10,29],[11,30],[12,31],[13,32],[13,33],[17,34],[18,35],[22,36]]},"C":{"a":[["N","B",6.11,-0.39,0.06],["C","B",4.76,-0.22,0.17],["C","B",3.86,-1.35,-0.12],["C","B",2.55,-1.11,0.01],["N","B",2.1,0.13,0.4],["C","S",0.69,0.43,0.54],["C","S",0.12,1.23,-0.63],["C","S",-1.34,0.83,-0.67],["O","S",-2.19,1.89,-0.24],["C","S",-1.45,-0.35,0.3],["C","S",-2.27,-1.52,-0.25],["O","P",-3.54,-1.14,-0.74],["P","P",-4.6,-0.51,0.29],["O","P",-4.37,-0.74,1.74],["O","P",-4.66,1.02,-0.15],["O","P",-6.0,-1.05,-0.25],["O","S",-0.11,-0.77,0.59],["C","B",2.99,1.19,0.65],["O","B",2.57,2.3,0.96],["N","B",4.34,0.95,0.52],["H","B",6.44,-1.02,-0.66],["H","B",6.61,0.5,0.06],["H","B",4.26,-2.31,-0.41],["H","B",1.82,-1.88,-0.17],["H","S",0.53,0.97,1.49],["H","S",0.6,0.91,-1.56],["H","S",0.29,2.3,-0.52],["H","S",-1.64,0.57,-1.69],["H","S",-1.94,2.69,-0.75],["H","S",-1.89,-0.01,1.24],["H","S",-1.72,-2.0,-1.07],["H","S",-2.38,-2.3,0.52],["H","P",-3.82,1.49,0.03],["H","P",-6.73,-0.74,0.31]],"b":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[7,9],[9,10],[10,11],[11,12],[12,13],[12,14],[12,15],[9,16],[4,17],[17,18],[17,19],[19,1],[16,5],[0,20],[0,21],[2,22],[3,23],[5,24],[6,25],[6,26],[7,27],[8,28],[9,29],[10,30],[10,31],[14,32],[15,33]]}};
+const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI;
+const box=$('v');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('vMsg').textContent='Máy hoặc trình duyệt này không chạy được 3D (WebGL). Phần lý thuyết ở dưới vẫn dùng được.';throw e}
+$('vMsg').remove();
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+box.prepend(renderer.domElement);
+const cv=renderer.domElement,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,400);
+scene.add(new THREE.HemisphereLight(0xcfeee8,0x1a2430,1.3));
+const sun=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)};
+sun(0xffffff,2.2,4,7,9);sun(0x6fb8ff,1.4,-8,1,2);sun(0xff9fb0,1,3,-6,-4);
+
+/* ---------- tiện ích ---------- */
+let seed=1;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/2147483647)};
+const mat=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.42,clearcoat:.5,clearcoatRoughness:.35,...o});
+function mesh(g,m,p,key,parent){const x=new THREE.Mesh(g,m);if(p)x.position.copy(p);if(key)x.userData.key=key;parent&&parent.add(x);return x}
+const ball=(r,s=20)=>new THREE.SphereGeometry(r,s,Math.ceil(s*.75));
+const tube=(pts,r,seg,rad=10)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg||pts.length*3,r,rad,false);
+function rod(a,b,r,m,parent,key){const d=b.clone().sub(a),x=mesh(new THREE.CylinderGeometry(r,r,d.length(),12),m,a.clone().add(b).multiplyScalar(.5),key,parent);x.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return x}
+const noise=(x,y,z)=>(Math.sin(x*7+y*3)+Math.sin(y*9+z*5)+Math.sin(z*8+x*4)+Math.sin((x+y+z)*15)*.6)/3.6;
+function lumpy(g,amp){const p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();v.multiplyScalar(1+amp*noise(n.x,n.y,n.z));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
+function sprite(text,size,color='#fff'){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.font='800 64px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.strokeStyle='#0008';x.strokeText(text,48,52);x.fillStyle=color;x.fillText(text,48,52);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.setScalar(size);s.renderOrder=5;return s}
+const BC={A:0xe5533f,T:0xeea516,G:0x36a84f,C:0x3a7ce0},CO={A:'T',T:'A',G:'C',C:'G'};
+
+/* ---------- 1. tế bào / 2. nhân ---------- */
+function bowl(g,R,thick,outer,inner,rim,key,scale){
+  const s=new THREE.Group();s.scale.set(...scale);g.add(s);
+  mesh(lumpy(new THREE.SphereGeometry(R,128,80,PI,PI),.025),mat(outer,{side:THREE.DoubleSide}),null,key,s);
+  mesh(lumpy(new THREE.SphereGeometry(R-thick,128,80,PI,PI),.025),mat(inner,{side:THREE.BackSide,roughness:.75,clearcoat:.1}),null,key,s);
+  const ring=new THREE.RingGeometry(R-thick,R,220,1),p=ring.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),l=Math.hypot(x,y),k=1+.025*noise(x/l,y/l,0);p.setXY(i,x*k,y*k)}
+  mesh(ring,mat(rim,{side:THREE.DoubleSide,emissive:rim,emissiveIntensity:.12}),null,key,s);
+  return s;
+}
+function squiggle(c,r,spread,n=14){const pts=[];let p=c.clone();for(let i=0;i<n;i++){p=p.clone().add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(r));p.lerp(c,1-spread);pts.push(p)}return pts}
+function cell(){
+  const g=new THREE.Group();
+  bowl(g,5,.26,0x4fb9a8,0x1d6468,0xaff0dd,'cell',[1.2,1,.75]);
+  const n=new THREE.Group();n.position.set(-.5,.15,-1.1);g.add(n);
+  mesh(lumpy(new THREE.SphereGeometry(1.75,80,60,PI/2+.75,2*PI-1.5),.015),mat(0x8d6ad8,{side:THREE.FrontSide}),null,'nucleus0',n);
+  mesh(new THREE.SphereGeometry(1.68,80,60,PI/2+.75,2*PI-1.5),mat(0x4b357f,{side:THREE.BackSide}),null,'nucleus0',n);
+  mesh(lumpy(ball(.5,48),.09),mat(0xd96fb0),V(.3,-.3,.1),'nucleus0',n);
+  for(let i=0;i<9;i++)mesh(tube(squiggle(V(rnd(-.7,.7),rnd(-.7,.7),rnd(-.6,.3)),.55,.55),.045,80,6),mat(0xc3a6ff),null,'nucleus0',n);
+  for(let i=0;i<60;i++){const d=V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();if(d.z>.6)continue;const t=mesh(new THREE.TorusGeometry(.1,.035,8,14),mat(0xd9c8ff),d.clone().multiplyScalar(1.77),'nucleus0',n);t.lookAt(n.position.clone().add(d.multiplyScalar(5)))}
+  for(let k=0;k<5;k++){const pts=[];const R=2.15+k*.22,a0=-2.6+k*.3;for(let i=0;i<=30;i++){const a=a0+i/30*(2.6-k*.25);pts.push(V(-.5+R*Math.cos(a)+Math.sin(i*1.3)*.08,.15+R*.82*Math.sin(a)+Math.cos(i*1.7)*.08,-1.4+Math.sin(i*.8+k)*.18))}
+    const e=mesh(tube(pts,.1,120,10),mat(0x5e86c9),null,'er',g);e.scale.z=1}
+  for(const[x,y,z,a]of[[3.6,1.7,-.9,.6],[-3.9,-1.4,-1,-.4],[2.2,-2.9,-.8,.15],[-3.3,2.2,-1.3,1.2],[4.3,-.9,-1.4,1.7]]){
+    const m=new THREE.Group();m.position.set(x,y,z);m.rotation.z=a;g.add(m);
+    mesh(new THREE.CapsuleGeometry(.42,.95,16,32),mat(0xe8804a,{transparent:true,opacity:.55}),null,'mito',m);
+    const pts=[];for(let i=0;i<=24;i++)pts.push(V((i%2?1:-1)*.27*(i>1&&i<23?1:.4),-.65+i*.054,Math.sin(i)*.08));
+    mesh(tube(pts,.055,160,8),mat(0xffc48a,{emissive:0x5a2000}),null,'mito',m)}
+  for(let k=0;k<5;k++){const t=mesh(new THREE.TorusGeometry(.8+k*.13,.11,10,48,2.1),mat(0xe9c45a),V(3.1,.2-k*.02,-1.1),'golgi',g);t.rotation.z=-2.3;t.position.x+=-k*.2;t.scale.z=.5}
+  const rib=new THREE.InstancedMesh(ball(.075,8),mat(0xf4e6c0),420),o=new THREE.Object3D();
+  for(let i=0;i<420;){const x=rnd(-5.3,5.3),y=rnd(-4.3,4.3),z=rnd(-2.6,-.2);if((x/5.3)**2+(y/4.4)**2+(z/3.2)**2>.85)continue;o.position.set(x,y,z);o.updateMatrix();rib.setMatrixAt(i++,o.matrix)}
+  rib.userData.key='ribo';g.add(rib);
+  for(let i=0;i<16;i++)mesh(ball(rnd(.12,.3)),mat(0x8fe3d0,{transparent:true,opacity:.45}),V(rnd(-4,4),rnd(-3,3),rnd(-2,-.4)),'cell',g);
+  return{g,fit:[5.95,5.2],target:n.position,labels:[[V(-.5,.15,.6),'Nhân','nucleus0',1],[V(3.6,1.7,-.4),'Ti thể','mito'],[V(-3,-2.3,-.3),'Lưới nội chất','er'],[V(2.3,-.9,-.3),'Ribosome','ribo'],[V(-4.6,3,0),'Màng tế bào','cell']]};
+}
+/* NST chữ X: mỗi chromatid là một sợi siêu xoắn */
+function chromatid(side,color,key,fine){
+  const axis=new THREE.CatmullRomCurve3([V(side*1.35,2.6,0),V(side*.75,1.4,.05),V(side*.22,0,0),V(side*.75,-1.6,-.05),V(side*1.25,-3,0)]);
+  const N=fine?1500:420,turns=fine?52:24,fr=axis.computeFrenetFrames(N,false),pts=[];
+  for(let i=0;i<=N;i++){const t=i/N,w=.14+.3*Math.min(1,Math.abs(t-.47)*4.5),end=Math.min(1,Math.min(t,1-t)*14+.25),r=w*end*(1+.18*Math.sin(t*97)),a=t*turns*2*PI;
+    pts.push(axis.getPointAt(t).addScaledVector(fr.normals[i],r*Math.cos(a)).addScaledVector(fr.binormals[i],r*Math.sin(a)))}
+  const g=new THREE.Group(),m=mat(color,{roughness:.6});
+  mesh(tube(pts,fine?.115:.16,N*2,7),m,null,key,g);
+  for(let i=0;i<=40;i++){const t=i/40;mesh(ball(.1+.25*Math.min(1,Math.abs(t-.47)*4),10),m,axis.getPointAt(t),key,g)}
+  return g;
+}
+function chromoX(color,key,fine){const g=new THREE.Group();g.add(chromatid(-1,color,key,fine),chromatid(1,color,key,fine));mesh(ball(.34),mat(color),V(0,0,0),key,g);return g}
+function nucleus(){
+  const g=new THREE.Group();
+  const s=bowl(g,5,.3,0x7a58c4,0x2c2058,0xcdb8ff,'nucleus',[1.12,1,.75]);
+  mesh(new THREE.TorusGeometry(4.85,.035,8,220),mat(0x34246a),V(0,0,.02),'nucleus',s);
+  for(let i=0;i<34;i++){const a=i/34*2*PI;mesh(new THREE.TorusGeometry(.14,.06,8,16),mat(0xf0e6ff),V(4.85*Math.cos(a),4.85*Math.sin(a),.05),'nucleus',s)}
+  mesh(lumpy(ball(1.05,64),.12),mat(0xc4569c),V(2.6,-1.9,-1.6),'nucleolus',g);
+  for(let i=0;i<34;i++)mesh(tube(squiggle(V(rnd(-3.6,3.6),rnd(-3,3),rnd(-2.6,-1.2)),.9,.7),.04,90,5),mat(0x8d78c8),null,'chromatin',g);
+  for(const[x,y,z,a,sc]of[[-3,1.6,-1,.5,.5],[3,1.7,-1.3,-.7,.48],[-2.7,-2,-1.2,-1.1,.46],[1,-2.9,-1,1.4,.4]]){const c=chromoX(0x9b86d8,'chromo');c.position.set(x,y,z);c.rotation.z=a;c.scale.setScalar(sc);g.add(c)}
+  const hi=chromoX(0xff8fd0,'chromo',true);hi.position.set(-.2,.3,-.3);hi.scale.setScalar(.85);hi.rotation.z=.15;g.add(hi);
+  return{g,fit:[6,5.2],target:hi.position,labels:[[V(-.2,.3,.2),'Nhiễm sắc thể','chromo',1],[V(2.6,-1.9,-.4),'Nhân con','nucleolus'],[V(-3.9,3,0),'Màng nhân','nucleus']]};
+}
+/* ---------- 3. NST tháo ra ---------- */
+function chromosome(){
+  const g=new THREE.Group();
+  const x=chromoX(0xd06ab8,'chromo',true);x.position.set(-2.6,0,0);x.scale.setScalar(1.45);g.add(x);
+  const dm=mat(0x58e0c4,{emissive:0x0b4a3c}),hm=mat(0xf0b45c);
+  const centers=[V(.5,2.5,.4),V(1.7,1.4,.1),V(2,-.2,.5),V(3.2,-1.2,.1),V(3.1,-2.8,.4)];
+  let prev=V(-.65,3.75,0);
+  for(const c of centers){
+    mesh(lumpy(ball(.48,32),.1),hm,c,'histone',g).scale.y=.8;
+    const coil=[];for(let i=0;i<=60;i++){const a=i/60*2*PI*1.75+PI*.8;coil.push(V(c.x+.55*Math.cos(a),c.y-.3+i/100,c.z+.55*Math.sin(a)))}
+    mesh(tube([prev,prev.clone().lerp(coil[0],.5).add(V(0,.15,.2)),...coil],.075,200,8),dm,null,'dnaThread',g);prev=coil[coil.length-1];
   }
-  if (!proofStep) $('scaleNote').textContent = `Lưới: 1 ô ngang = ${gx} cm, 1 ô dọc = ${gy} cm (trục dọc được phóng to cho dễ nhìn).`;
-
-  // tam giác tô màu cho phần chứng minh
-  const tri = (pts, color) => el(svg, 'polygon', {
-    points: pts.map(p => `${X(p[0])},${Y(p[1])}`).join(' '),
-    fill: color, 'fill-opacity': .22, stroke: color, 'stroke-width': 2
-  });
-  if (!inf) {
-    const B1 = [di, k * h];
-    if (proofStep === 1 || proofStep === 3) { tri([[0, 0], [-d, 0], [-d, h]], '#2563eb'); tri([[0, 0], [di, 0], B1], '#2563eb'); }
-    if (proofStep === 2 || proofStep === 3) { tri([[f, 0], [0, 0], [0, h]], '#db2777'); tri([[f, 0], [di, 0], B1], '#db2777'); }
-  }
-
-  // trục chính + thấu kính
-  el(svg, 'line', { x1: 0, y1: Y(0), x2: W, y2: Y(0), stroke: '#334155', 'stroke-width': 1.6 });
-  const top = 22, bot = H - 22, cx = X(0);
-  el(svg, 'line', { x1: cx, y1: top, x2: cx, y2: bot, stroke: '#0f172a', 'stroke-width': 3 });
-  const head = (y, dir) => el(svg, 'path', {
-    d: `M ${cx - 10} ${y + dir * 13} L ${cx} ${y} L ${cx + 10} ${y + dir * 13}`,
-    fill: 'none', stroke: '#0f172a', 'stroke-width': 2.6, 'stroke-linecap': 'round'
-  });
-  if (pk) { head(top + 13, -1); head(bot - 13, 1); }   // mũi tên quay vào: phân kỳ
-  else { head(top, 1); head(bot, -1); }                 // mũi tên quay ra: hội tụ
-
-  const label = (x, y, t, color, size = 14, anchor = 'middle') =>
-    el(svg, 'text', { x, y, fill: color, 'font-size': size, 'font-weight': 700, 'text-anchor': anchor,
-      stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke' }, t);
-  label(cx - 11, Y(0) + 17, 'O', '#0f172a');
-
-  // tiêu điểm: hội tụ F bên trái, F' bên phải; phân kỳ thì ngược lại
-  [[-f, 'F'], [f, "F'"]].forEach(([x, t]) => {
-    el(svg, 'circle', { cx: X(x), cy: Y(0), r: 4, fill: '#dc2626' });
-    label(X(x), Y(0) + 34, t, '#dc2626');
-  });
-
-  // một đoạn tia từ (x1,y1) đến (x2,y2), đơn vị cm
-  const seg = (x1, y1, x2, y2, color, dashed) => {
-    el(svg, 'line', { x1: X(x1), y1: Y(y1), x2: X(x2), y2: Y(y2), stroke: color,
-      'stroke-width': dashed ? 1.5 : 2.2, ...(dashed ? { 'stroke-dasharray': '6,5' } : {}) });
-    if (!dashed) { // mũi tên chỉ chiều truyền ở giữa đoạn
-      const ax = X(x1), ay = Y(y1), bx = X(x2), by = Y(y2);
-      const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
-      el(svg, 'path', { d: 'M -5 -5 L 6 0 L -5 5 z', fill: color,
-        transform: `translate(${ax + (bx - ax) * .55},${ay + (by - ay) * .55}) rotate(${ang})` });
-    }
-  };
-  const end = scrOn ? s : halfX;   // màn chắn thì tia dừng ở màn
-
-  // Tia 1: song song trục chính, ló theo đường qua F'
-  const c1 = '#d97706';
-  seg(-d, h, 0, h, c1);
-  seg(0, h, end, h * (1 - end / f), c1);
-  // Tia 2: qua quang tâm, đi thẳng
-  const c2 = '#059669';
-  seg(-d, h, 0, 0, c2);
-  seg(0, 0, end, -h * end / d, c2);
-  // Tia 3: theo phương qua F, ló song song trục chính (y = k·h)
-  const c3 = '#9333ea', yJ = k * h;
-  if (showRay3 && !inf) {
-    seg(-d, h, 0, yJ, c3);
-    seg(0, yJ, end, yJ, c3);
-    if (pk) seg(0, yJ, F, 0, c3, true);          // hướng tới F ở phía sau
-    else if (d < F) seg(-F, 0, -d, h, c3, true); // tia như xuất phát từ F
-  }
-
-  // đường kéo dài (ảnh ảo)
-  if (!inf && !real) {
-    seg(0, h, Math.min(di, f), h * (1 - Math.min(di, f) / f), c1, true);
-    if (di < -d) seg(-d, h, di, k * h, c2, true);
-    if (showRay3) seg(0, yJ, di, yJ, c3, true);
-  }
-
-  // vật và ảnh
-  const arrow = (x, y, color, dashed) => {
-    el(svg, 'line', { x1: X(x), y1: Y(0), x2: X(x), y2: Y(y), stroke: color, 'stroke-width': 4,
-      ...(dashed ? { 'stroke-dasharray': '7,4' } : {}) });
-    const dir = y > 0 ? 1 : -1, len = Math.min(11, Math.abs(y * sy));
-    el(svg, 'path', { d: `M ${X(x) - 7} ${Y(y) + dir * len} L ${X(x)} ${Y(y)} L ${X(x) + 7} ${Y(y) + dir * len} z`, fill: color });
-  };
-  arrow(-d, h, '#1e3a8a');
-  label(X(-d), Y(0) + 18, 'A', '#1e3a8a');
-  label(X(-d), Y(h) - 8, 'B', '#1e3a8a');
-  el(svg, 'circle', { cx, cy: Y(h), r: 3.5, fill: c1 });
-  label(cx + 10, Y(h) - 7, 'I', '#b45309', 13);
-
-  const offscreen = !inf && Math.abs(di) > halfX;
-  if (!inf && !offscreen) {
-    arrow(di, k * h, '#ea580c', !real);
-    label(X(di), k > 0 ? Y(0) + 18 : Y(0) - 7, "A'", '#ea580c');
-    label(X(di), k > 0 ? Y(k * h) - 8 : Math.min(H - 5, Y(k * h) + 18), "B'", '#ea580c');
-  }
-  if (!inf && (offscreen || Math.abs(k * h) > halfY))
-    label(W - 8, H - 8, `Ảnh quá khung: d' = ${n(di)} cm, h' = ${n(Math.abs(k * h))} cm`, '#ea580c', 13, 'end');
-
-  if (scrOn) {
-    el(svg, 'rect', { x: X(s) - 3, y: 30, width: 6, height: H - 60, fill: '#475569', 'fill-opacity': .75 });
-    label(X(s), 24, 'Màn', '#334155', 13);
-  }
+  const a=[],b=[];for(let i=0;i<=90;i++){const t=i/90,px=prev.x+(4.7-prev.x)*t,py=prev.y+(-4-prev.y)*t,th=t*7*PI,r=.3*Math.min(1,t*4);a.push(V(px+r*Math.cos(th),py,prev.z+r*Math.sin(th)));b.push(V(px-r*Math.cos(th),py,prev.z-r*Math.sin(th)));if(i%3==0&&i>8)rod(a[i],b[i],.035,mat([BC.A,BC.T,BC.G,BC.C][i%4]),g,'dnaThread')}
+  mesh(tube(a,.075,200,8),dm,null,'dnaThread',g);mesh(tube(b,.075,200,8),mat(0xa58bff),null,'dnaThread',g);
+  return{g,fit:[5.6,5.2],target:V(3.4,-2.4,.3),labels:[[V(3.3,-3.2,.4),'Sợi DNA','dnaThread',1],[V(1.7,1.4,.6),'Protein (histone)','histone'],[V(-3.8,-1,.8),'Nhiễm sắc thể','chromo']]};
 }
-
-function screenPanel(st) {
-  const on = $('scr').checked;
-  $('screenBox').style.display = on ? 'flex' : 'none';
-  if (!on) return;
-  const { d, h, inf, di, k, real } = st;
-  const s = +$('s').value;
-  $('oS').textContent = `${n(s)} cm`;
-  // đường kính vệt sáng do 1 điểm B tạo ra trên màn
-  const spread = inf ? 2 * A_LENS : 2 * A_LENS * Math.abs(1 - s / di);
-  const sharp = real && Math.abs(s - di) <= 0.5;
-  const v = $('screenView');
-  v.innerHTML = '';
-  if (real) {
-    const g = el(v, 'g', {});
-    const blur = sharp ? 0 : Math.min(30, spread * 4);
-    g.style.filter = `blur(${blur}px)`;
-    g.style.opacity = sharp ? 1 : Math.max(.3, 1 - spread / 12);
-    const len = Math.max(12, Math.min(100, 45 * Math.abs(k)));
-    const y0 = 65 - len / 2, y1 = 65 + len / 2;   // ảnh thật: ngược chiều, mũi chỉ xuống
-    el(g, 'line', { x1: 75, y1: y0, x2: 75, y2: y1 - 10, stroke: '#fb923c', 'stroke-width': 6 });
-    el(g, 'path', { d: `M 63 ${y1 - 14} L 75 ${y1} L 87 ${y1 - 14} z`, fill: '#fb923c' });
-  } else {
-    const glow = el(v, 'circle', { cx: 75, cy: 65, r: 48, fill: '#fde68a', 'fill-opacity': .35 });
-    glow.style.filter = 'blur(12px)';
-  }
-  let t;
-  if (sharp) t = `<b style="color:#c2410c">RÕ NÉT!</b> Màn đang ở đúng vị trí ảnh (d' = ${n(di)} cm). Hứng được, vậy là <b>ảnh thật</b>.`;
-  else if (real) t = `<b>Nhòe.</b> Điểm B thành vệt rộng ${n(spread)} cm. ${di <= 80 ? `Kéo màn tới gần ${n(di)} cm xem sao.` : `Ảnh ở tận ${n(di)} cm, xa hơn tầm kéo của màn.`}`;
-  else if (inf) t = `<b>Không có ảnh.</b> Tia ló song song nên màn đặt đâu cũng chỉ thấy vệt sáng.`;
-  else t = `<b style="color:#6d28d9">Đặt đâu cũng không nét.</b> Tia ló loe ra, không gặp nhau sau thấu kính. Đó là dấu hiệu của <b>ảnh ảo</b>.`;
-  $('screenText').innerHTML = t + `<div class="sub">Giả sử thấu kính có đường kính ${2 * A_LENS} cm.</div>`;
+/* ---------- 4. xoắn kép ---------- */
+function dna(port){
+  const g=new THREE.Group(),h=new THREE.Group();g.add(h);
+  const n=34,rise=.36,R=1.6,off=PI*5/6,x0=-(n-1)*rise/2,seq='ATGCGATCCGTAATGCGATTCGTAGGCTAACGTA';
+  const at=(i,s)=>{const a=i*PI/5+(s?off:0);return V(x0+i*rise,R*Math.cos(a),R*Math.sin(a))};
+  for(const s of[0,1]){const pts=[];for(let i=0;i<=(n-1)*4;i++)pts.push(at(i/4,s));mesh(tube(pts,.14,500,12),mat(s?0x9d7dff:0x2ec4a9),null,'backbone',h);
+    for(let i=0;i<n;i++)mesh(ball(.23,16),mat(s?0xc2adff:0x7ff0d8),at(i,s),'backbone',h)}
+  for(let i=0;i<n;i++){const p=at(i,0),q=at(i,1),m=p.clone().add(q).multiplyScalar(.5),b=seq[i],k=b=='A'||b=='T'?'pairAT':'pairGC';
+    rod(p,m.clone().lerp(p,.04),.11,mat(BC[b]),h,k);rod(m.clone().lerp(q,.04),q,.11,mat(BC[CO[b]]),h,k)}
+  const gx=x0+(12+4.5)*rise,glow=mesh(new THREE.CylinderGeometry(2.05,2.05,10*rise,48,1,true),new THREE.MeshBasicMaterial({color:0xfff1a0,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}),V(gx,0,0),null,h);glow.rotation.z=PI/2;
+  for(const d of[-5,5]){const t=mesh(new THREE.TorusGeometry(2.05,.03,8,80),new THREE.MeshBasicMaterial({color:0xffe27a}),V(gx+d*rise,0,0),'gene',h);t.rotation.y=PI/2}
+  const lm=new THREE.MeshBasicMaterial({color:0xeaf6f3}),cy=x0;
+  const line=(a,b)=>rod(a,b,.025,lm,g);
+  line(V(cy,2.5,0),V(cy+10*rise,2.5,0));line(V(cy,2.25,0),V(cy,2.75,0));line(V(cy+10*rise,2.25,0),V(cy+10*rise,2.75,0));
+  const rx=-x0+.6;line(V(rx,-R,0),V(rx,R,0));line(V(rx-.25,R,0),V(rx+.25,R,0));line(V(rx-.25,-R,0),V(rx+.25,-R,0));
+  g.rotation.z=port?-PI/2:0;
+  return{g,fit:port?[3.4,7.4]:[7.6,3.8],target:V(gx,0,0),spin:h,calm:true,labels:[[V(gx,-2.1,0),'1 đoạn = GENE','gene',1],[V(cy+5*rise,2.8,0),'34 Å = 10 cặp','cycle'],[V(rx,0,0),'20 Å','width']]};
 }
-
-function texts(st) {
-  const { d, F, h, inf, di, k, real } = st;
-  const ad = Math.abs(di), ah = Math.abs(k * h);
-  $('oD').textContent = `${d} cm`;
-  $('oF').textContent = `${F} cm`;
-  $('oH').textContent = `${n(h)} cm`;
-
-  const v = $('verdict');
-  v.className = inf ? 'none' : real ? 'real' : 'virt';
-  if (inf) v.innerHTML = `<b class="big">KHÔNG CÓ ẢNH (ảnh ở vô cực)</b>Vật ở đúng tiêu điểm (d = f), các tia ló song song nhau nên không cắt nhau.`;
-  else {
-    const size = Math.abs(Math.abs(k) - 1) < 1e-9 ? 'bằng vật' : Math.abs(k) < 1 ? 'nhỏ hơn vật' : 'lớn hơn vật';
-    v.innerHTML = `<b class="big">ẢNH ${real ? 'THẬT' : 'ẢO'}, ${real ? 'ngược' : 'cùng'} chiều, ${size}</b>` +
-      (real ? `Vì các tia ló <b>cắt nhau thật</b> tại B' ở phía bên kia thấu kính, cách O ${n(ad)} cm.`
-            : `Vì các tia ló <b>không cắt nhau</b>; chỉ đường kéo dài (nét đứt) gặp nhau tại B', cùng phía với vật, cách O ${n(ad)} cm.`);
-  }
-
-  const cell = (t, val) => `<div>${t}<b>${val}</b></div>`;
-  $('nums').innerHTML =
-    cell('f (có dấu)', `${n(st.f)} cm`) + cell('d', `${d} cm`) + cell("d' (có dấu)", inf ? '∞' : `${n(di)} cm`) +
-    cell('h = AB', `${n(h)} cm`) + cell("h' = A'B'", inf ? '∞' : `${n(ah)} cm`) + cell('k', inf ? '∞' : n(k));
-
-  const c = pk ? 'p' : d > 2 * F ? 'a' : d === 2 * F ? 'b' : d > F ? 'c' : d === F ? 'd' : 'e';
-  document.querySelectorAll('#cases tr[data-c]').forEach(r => r.classList.toggle('now', r.dataset.c === c));
+/* ---------- 5. gene duỗi thẳng ---------- */
+function slab(purine,color){const s=new THREE.Shape(),pts=purine?[[-.42,.72],[.2,.82],[.45,.38],[.45,-.1],[.1,-.55],[-.3,-.42],[-.42,.05]]:[[-.4,.3],[0,.52],[.4,.3],[.4,-.25],[0,-.48],[-.4,-.25]];
+  pts.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:.28,bevelEnabled:true,bevelSize:.07,bevelThickness:.08,bevelSegments:4});g.center();return mesh(g,mat(color))}
+function gene(port){
+  const g=new THREE.Group(),seq='ATGCGATTCG',gap=1.15,x0=-gap*4.5,P=(x,y,z=0)=>port?V(y,-x,z):V(x,y,z);
+  [...seq].forEach((b,i)=>{const x=x0+i*gap,c=CO[b],n=b=='A'||b=='T'?2:3,key=n==2?'pairAT':'pairGC';
+    for(const[base,s]of[[b,1],[c,-1]]){const pur=base=='A'||base=='G',h=pur?1.35:1,inner=.55,yc=s*(inner+h/2);
+      const m=slab(pur,BC[base]);m.position.copy(P(x,yc));m.rotation.z=(port?-PI/2:0)+(s<0?PI:0);m.userData.key=key;g.add(m);
+      const t=sprite(base,.75);t.position.copy(P(x,yc,.5));g.add(t);
+      const sy=s*2.55;rod(P(x,s*(inner+h)-s*.1),P(x,sy),.09,mat(0xcfe3df),g,'backbone');
+      const su=mesh(new THREE.CylinderGeometry(.33,.33,.22,5),mat(s>0?0x2ec4a9:0x9d7dff),P(x,sy),'backbone',g);su.rotation.x=PI/2;
+      mesh(ball(.27),mat(0xff9f43),P(x+s*gap/2,sy+s*.3),'backbone',g);
+      rod(P(x,sy),P(x+s*gap/2,sy+s*.3),.08,mat(0xcfe3df),g,'backbone');rod(P(x+s*gap/2,sy+s*.3),P(x+s*gap,sy),.08,mat(0xcfe3df),g,'backbone')}
+    for(let k=0;k<n;k++){const dx=(k-(n-1)/2)*.27;for(let j=0;j<5;j++)mesh(ball(.07,8),mat(0xffffff,{emissive:0x99bbbb}),P(x+dx,-.38+j*.19),key,g)}
+    const num=sprite(String(n),.7,'#ffe27a');num.position.copy(P(x,-3.45));g.add(num)});
+  const lm=new THREE.MeshBasicMaterial({color:0xffe27a});rod(P(x0,3.35),P(x0+gap,3.35),.03,lm,g);for(const d of[0,gap])rod(P(x0+d,3.15),P(x0+d,3.55),.03,lm,g);
+  return{g,fit:port?[4.3,7.2]:[7.3,4.3],target:P(x0+5*gap,1.3),calm:true,labels:[[P(x0+5*gap,3.35),'1 nucleotide','nt',1],[P(x0+gap*.5,3.8),'3,4 Å','cycle']]};
 }
-
-function proof(st) {
-  const { d, F, h, inf, di, real } = st;
-  const P = $('proof');
-  if (inf) { P.innerHTML = `<div class="step">Khi d = f không có ảnh A'B' nên không lập được tam giác. Kéo d sang giá trị khác nhé.</div>`; return; }
-  const ad = Math.abs(di), ah = Math.abs(st.k * h);
-  // F'A' viết theo d', f cho từng trường hợp
-  const C = pk
-    ? { fa: "OF' − OA' = f − d'", sym: "f − d'", num: F - ad, why: "A' nằm giữa F' và O", ang: "góc F' chung",
-        cross: "d'·f = d·(f − d') = df − dd'", rearr: "dd' = df − d'f", res: "1/f = 1/d' − 1/d" }
-    : real
-    ? { fa: "OA' − OF' = d' − f", sym: "d' − f", num: ad - F, why: "A' nằm ngoài F'", ang: "hai góc tại F' đối đỉnh",
-        cross: "d'·f = d·(d' − f) = dd' − df", rearr: "dd' = d'f + df", res: "1/f = 1/d + 1/d'" }
-    : { fa: "OA' + OF' = d' + f", sym: "d' + f", num: ad + F, why: "A' và F' nằm hai bên O", ang: "góc F' chung",
-        cross: "d'·f = d·(d' + f) = dd' + df", rearr: "dd' = d'f − df", res: "1/f = 1/d − 1/d'" };
-  const oAng = real ? 'hai góc tại O đối đỉnh' : 'góc O chung';
-  const title = pk ? 'Phân kỳ (ảnh ảo)' : real ? 'Hội tụ, ảnh thật (d > f)' : 'Hội tụ, ảnh ảo (d < f)';
-
-  const s1 = `<div class="step"><b style="color:#2563eb">Bước 1: ΔOA'B' ∽ ΔOAB</b> (g.g)<br>
-    Góc A = góc A' = 90°, ${oAng}.<br>
-    <span class="math">${frac("A'B'", 'AB')} = ${frac("OA'", 'OA')} = ${frac("d'", 'd')}</span> &nbsp; (1)<br>
-    <span class="sub">Số: ${frac(n(ah), n(h))} = ${frac(n(ad), d)}</span></div>`;
-  const s2 = `<div class="step"><b style="color:#db2777">Bước 2: ΔF'A'B' ∽ ΔF'OI</b> (g.g)<br>
-    Góc O = góc A' = 90°, ${C.ang}.<br>
-    OI = AB (vì tia 1 song song trục chính), ${C.why} nên F'A' = ${C.fa}.<br>
-    <span class="math">${frac("A'B'", 'OI')} = ${frac("F'A'", "F'O")} ⇒ ${frac("A'B'", 'AB')} = ${frac(C.sym, 'f')}</span> &nbsp; (2)<br>
-    <span class="sub">Số: ${frac(n(ah), n(h))} = ${frac(n(C.num), F)}</span></div>`;
-  const s3 = `<div class="step"><b>Bước 3: (1) và (2) cùng bằng A'B'/AB</b><br>
-    <span class="math">${frac("d'", 'd')} = ${frac(C.sym, 'f')}</span><br>
-    <span class="math">${C.cross}</span><br>
-    <span class="math">⇒ ${C.rearr}</span><br>
-    Chia cả hai vế cho d·d'·f:<br>
-    <span class="math box">${C.res}</span>
-    <p class="sub">Nếu dùng quy ước dấu (${pk ? "thay f bằng −f, d' bằng −d'" : real ? 'ở trường hợp này giữ nguyên' : "thay d' bằng −d'"}) thì ra đúng công thức chung 1/f = 1/d + 1/d'.</p></div>`;
-  P.innerHTML = `<p><b>Đang chứng minh: ${title}</b></p>` + s1 + s2 + s3;
+/* ---------- 6 + 7. phân tử thật ---------- */
+const EC={C:0x5d6a72,H:0xe8eef0,O:0xe8483b,N:0x3f6fe8,P:0xff9a2e},ER={C:.4,H:.23,O:.39,N:.4,P:.55};
+let cur='A',pick=null;
+function molecule(port,atomsView){
+  const g=new THREE.Group(),M=MOL[cur],pos=M.a.map(a=>port?V(a[3],-a[2],a[4]):V(a[2],a[3],a[4]));
+  const gk={P:'phos',S:'sugar',B:'base'};
+  M.a.forEach((a,i)=>{const e=a[0],dim=pick&&pick!==e,m=mat(EC[e],{roughness:.25,clearcoat:1,transparent:!!dim,opacity:dim?.1:1,emissive:pick===e?EC[e]:0,emissiveIntensity:.25});
+    mesh(ball(ER[e]*(atomsView?1.3:1),32),m,pos[i],atomsView?'el'+e:gk[a[1]],g);
+    if(atomsView&&e!='H'&&!dim){const t=sprite(e,.55);t.position.copy(pos[i]);g.add(t)}});
+  M.b.forEach(([i,j])=>{const mid=pos[i].clone().add(pos[j]).multiplyScalar(.5);for(const[p,k]of[[pos[i],i],[pos[j],j]])rod(p,mid,.11,mat(EC[M.a[k][0]],{transparent:!!pick,opacity:pick?.15:1}),g)});
+  const labels=[];let rx=0,ry=0;pos.forEach(p=>{rx=Math.max(rx,Math.abs(p.x));ry=Math.max(ry,Math.abs(p.y))});
+  if(!atomsView){for(const[k,name,col]of[['P','Gốc phosphate',0xff9a2e],['S','Đường deoxyribose',0x2ec4a9],['B','Base: '+{A:'Adenine',T:'Thymine',G:'Guanine',C:'Cytosine'}[cur],BC[cur]]]){
+    const ids=M.a.map((a,i)=>a[1]==k?i:-1).filter(i=>i>=0),c=V();ids.forEach(i=>c.add(pos[i]));c.divideScalar(ids.length);
+    const r=Math.max(...ids.map(i=>pos[i].distanceTo(c)))+.55;
+    mesh(ball(r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.13,depthWrite:false}),c,null,g);
+    const side=k=='S'?-1:1;labels.push([port?V(c.x+r*.95,c.y+r*.45,0):V(c.x,c.y+side*(r+.3),0),name,gk[k],k=='P'?0:0])}}
+  return{g,fit:[rx+1.6,ry+2],target:V(),calm:true,labels};
 }
+const LV=[
+ {n:'Tế bào',k:'cell',b:cell},{n:'Nhân',k:'nucleus',b:nucleus},{n:'NST',k:'chromo',b:chromosome},{n:'DNA',k:'dna',b:dna},
+ {n:'Gene',k:'gene',b:gene},{n:'Nucleotide',k:'nt',b:p=>molecule(p,false)},{n:'C H O N P',k:'chonp',b:p=>molecule(p,true)}];
 
-function render() {
-  const st = state();
-  draw(st, 'svg', 0); screenPanel(st); texts(st); proof(st);
-  $('svgP').style.display = st.inf ? 'none' : 'block';
-  if (!st.inf) draw(st, 'svgP', step);
+/* ---------- hộp tóm tắt ---------- */
+const D={
+cell:['Tế bào',['Đơn vị cơ bản của cơ thể sống.','Nucleic acid có trong tế bào và cả virus.','Sinh vật nhân thực: DNA chủ yếu ở <b>nhân</b>. Vi khuẩn: ở <b>vùng nhân</b>.']],
+nucleus0:['Nhân tế bào',['Chứa DNA (nằm trên nhiễm sắc thể).','<b>Tái bản DNA</b> và <b>phiên mã</b> diễn ra ở đây.']],
+mito:['Ti thể',['Cũng có chứa nucleic acid.']],er:['Lưới nội chất',['Hệ thống màng trong tế bào chất. Không phải trọng tâm bài 38–41.']],golgi:['Bộ máy Golgi',['Không phải trọng tâm bài 38–41.']],
+ribo:['Ribosome (bài 40)',['Nơi <b>dịch mã</b>: tổng hợp chuỗi polypeptide.','Cấu tạo từ rRNA và protein.','tRNA chở amino acid đến đây.']],
+nucleus:['Nhân',['mRNA được tạo ra trong nhân rồi <b>ra tế bào chất</b> để dịch mã.','Tái bản DNA xảy ra trước khi tế bào phân chia.']],
+nucleolus:['Nhân con',['Vùng đậm trong nhân, liên quan đến việc tạo ribosome. Ngoài phạm vi bài.']],
+chromatin:['Sợi nhiễm sắc',['Lúc tế bào không phân chia, NST ở dạng sợi mảnh, khó thấy.']],
+chromo:['Nhiễm sắc thể',['Mang DNA, tức mang gene.','Dạng chữ X thấy rõ khi tế bào sắp phân chia.']],
+histone:['Protein histone',['DNA quấn quanh các khối protein này để xếp gọn vào nhân.','Học kỹ ở phần nhiễm sắc thể.']],
+dnaThread:['Sợi DNA',['<b>D</b>eoxyribo<b>n</b>ucleic <b>a</b>cid, rất dài (tới hàng trăm µm).','Lưu giữ, bảo quản, truyền đạt thông tin di truyền.']],
+dna:['DNA xoắn kép',['2 mạch ngược chiều, xoắn phải.','Mô hình Watson – Crick (1953).']],
+backbone:['Khung mạch',['Đường và phosphate nối nhau bằng <b>liên kết cộng hóa trị</b>: bền.','Base chĩa vào trong để bắt cặp.']],
+cycle:['Chiều dài',['<span class="k">1 cặp = 3,4 Å</span>','<span class="k">10 cặp = 34 Å = 1 chu kỳ</span>','<span class="k">L = N/2 × 3,4</span>','<span class="k">Số chu kỳ = N/20</span>']],
+width:['Đường kính',['Vòng xoắn rộng <b>20 Å</b>, chỗ nào cũng vậy.']],
+gene:['Gene',['Một đoạn DNA mang chức năng di truyền xác định.','Sản phẩm: phân tử RNA hoặc chuỗi polypeptide.','Thường dài 600–1500 cặp.','Gene → mRNA → protein → tính trạng.']],
+pairAT:['Cặp A – T',['<span class="k">2 liên kết hydrogen</span>','<span class="k">A = T</span>','<span class="k">H = 2A + 3G</span>','Phiên mã: A trên mạch gốc ghép <b>U</b>.']],
+pairGC:['Cặp G – C',['<span class="k">3 liên kết hydrogen</span>','<span class="k">G = C</span>','<span class="k">A + G = N/2</span>','Nhiều G–C thì DNA bền hơn.']],
+nt:['Nucleotide',['Đơn phân của DNA: <b>A, T, G, C</b>.','Gồm phosphate + đường + base.','Đột biến điểm: mất, thêm, thay 1 <b>cặp</b>.']],
+phos:['Gốc phosphate',['Có P và O.','Nối đường của nucleotide này với nucleotide kế bên.']],
+sugar:['Đường deoxyribose',['<span class="k">C₅H₁₀O₄</span>','RNA dùng ribose <b>C₅H₁₀O₅</b> (hơn 1 O).']],
+base:['Base nitrogen',['Thứ duy nhất khác nhau giữa 4 loại.','A, G to (2 vòng). T, C nhỏ (1 vòng). Luôn 1 to ghép 1 nhỏ nên DNA rộng đều.','RNA: thay T bằng <b>U</b>.']],
+chonp:['C H O N P',['5 nguyên tố tạo nên nucleic acid.','Đọc liền: <b>“chôn-pờ”</b>.','N có nhiều ở base, P chỉ ở phosphate.']],
+elC:['Carbon (C)',['Khung của đường và base.']],elH:['Hydrogen (H)',['Có ở cả đường, base, phosphate.','Liên kết hydrogen giữa 2 mạch nhờ H.']],elO:['Oxygen (O)',['Ở phosphate và đường (T, G, C có thêm O ở base).']],elN:['Nitrogen (N)',['Trong nucleotide chỉ nằm ở base.']],elP:['Phosphorus (P)',['Chỉ ở gốc phosphate: mỗi nucleotide đúng 1 P.']]
+};
+let lv=0,L=null,port=false,dist=20,k=1,tx=V(),yaw=0,pitch=0,zoomF=1,busy=false,timer=null,W=1,H=1;
+const look=V();
+function closeDlg(){$('dlg').hidden=true}
+function openDlg(key){const d=D[key];if(!d)return;stop();
+  const canZoom=lv<6&&(key===LV[lv].k||L.labels.some(l=>l[2]===key&&l[3]));
+  $('dlg').innerHTML=`<h3 id="dTitle">${d[0]}</h3><ul>${d[1].map(x=>`<li>${x}</li>`).join('')}</ul><div class="row" style="margin:0">${canZoom?'<button class="pri" id="dGo">Phóng to vào đây →</button>':''}<button id="dX">Đóng</button></div>`;
+  $('dlg').hidden=false;$('dX').onclick=closeDlg;if(canZoom)$('dGo').onclick=()=>go(lv+1)}
+function dispose(o){o.traverse(x=>{x.geometry&&!x.isSprite&&x.geometry.dispose();const m=x.material;if(m){m.map&&m.map.dispose();m.dispose()}})}
+function build(){
+  if(L){scene.remove(L.g);dispose(L.g)}
+  seed=7;L=LV[lv].b(port);scene.add(L.g);
+  $('lbls').innerHTML='';
+  L.els=L.labels.map(([p,text,key,main])=>{const b=document.createElement('button');b.textContent=text;b.className=main?'main':'';b.onclick=()=>openDlg(key);$('lbls').append(b);return b});
+  fit();hud();
 }
-
-function presets() {
-  const F = +$('f').value;
-  const list = pk
-    ? [['d > f', 3 * F], ['d = f', F], ['d < f', Math.round(F / 2)]]
-    : [['d > 2f', 3 * F], ['d = 2f', 2 * F], ['f < d < 2f', Math.round(1.5 * F)], ['d = f', F], ['d < f', Math.round(F / 2)]];
-  const box = $('presets');
-  box.innerHTML = '';
-  const add = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; box.appendChild(b); };
-  add('↺ Đề bài', () => { $('f').value = 12; $('d').value = 36; $('h').value = 3; setType(false); });
-  list.forEach(([t, d]) => add(t, () => { $('d').value = d; render(); }));
+function fit(){const t=Math.tan(cam.fov*PI/360),usable=Math.max(.5,(H-230)/H);dist=Math.max(L.fit[1]/(t*usable),L.fit[0]/(t*cam.aspect))*1.04}
+function hud(){
+  $('hName').textContent=LV[lv].n;$('hStep').textContent=`Tầng ${lv+1}/7 · KHTN 9 bài 38–41`;
+  $('crumbs').innerHTML=LV.map((l,i)=>`<button data-i="${i}" class="${i===lv?'on':''}">${l.n}</button>`).join('');
+  $('zBack').disabled=lv===0;$('zNext').disabled=lv===6;
+  const ex=$('extra');ex.innerHTML='';
+  if(lv>=5)for(const b of'ATGC'){const x=document.createElement('button');x.className='mini'+(b===cur?' on':'');x.textContent=b;x.onclick=()=>{cur=b;pick=null;closeDlg();build()};ex.append(x)}
+  if(lv===4)for(const[t,key]of[['A–T: 2 liên kết H','pairAT'],['G–C: 3 liên kết H','pairGC']]){const x=document.createElement('button');x.className='mini';x.textContent=t;x.onclick=()=>openDlg(key);ex.append(x)}
+  if(lv===6){const n={};MOL[cur].a.forEach(a=>n[a[0]]=(n[a[0]]||0)+1);for(const e of'CHONP'){const x=document.createElement('button');x.className='mini';x.innerHTML=`<b style="color:#${EC[e].toString(16).padStart(6,'0')}">●</b> ${e} ×${n[e]}`;if(pick===e)x.style.borderColor='#fff';x.onclick=()=>{pick=pick===e?null:e;build();pick?openDlg('el'+e):closeDlg()};ex.append(x)}}
 }
-
-function setType(isPK) {
-  pk = isPK;
-  $('tHT').classList.toggle('on', !pk);
-  $('tPK').classList.toggle('on', pk);
-  presets(); render();
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+let tw=null;
+const tween=(ms,f)=>new Promise(res=>{tw={t0:performance.now(),ms,f,res}});
+async function go(i){
+  if(busy||i<0||i>6||i===lv)return;busy=true;closeDlg();const inward=i>lv,to=inward?L.target.clone().applyMatrix4(L.g.matrixWorld):V();
+  cv.style.opacity=0;$('lbls').style.opacity=0;
+  await tween(520,e=>{k=1+((inward?.2:1.9)-1)*e;tx.copy(to).multiplyScalar(e)});
+  lv=i;pick=null;yaw=pitch=0;zoomF=1;tx.set(0,0,0);k=inward?2.1:.4;build();cv.style.opacity=1;
+  await tween(600,e=>k=(inward?2.1:.4)+(1-(inward?2.1:.4))*e);
+  $('lbls').style.opacity=1;busy=false;
 }
+function stop(){clearInterval(timer);timer=null;$('zAuto').textContent='▶ Tự zoom'}
+$('zBack').onclick=()=>{stop();go(lv-1)};$('zNext').onclick=()=>{stop();go(lv+1)};
+$('crumbs').onclick=e=>{if(e.target.dataset.i){stop();go(+e.target.dataset.i)}};
+$('bNote').onclick=()=>openDlg(LV[lv].k);
+$('zAuto').onclick=()=>{if(timer)return stop();closeDlg();$('zAuto').textContent='⏸ Dừng';if(lv===6)go(0);timer=setInterval(()=>{if(lv===6)stop();else go(lv+1)},4200)};
+$('bMore').onclick=()=>$('more').scrollIntoView({behavior:'smooth'});
+const fsBtn=$('bFull');
+fsBtn.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await box.requestFullscreen()}catch(e){fsBtn.textContent='Máy này không cho';setTimeout(()=>fsBtn.textContent='⛶ Toàn màn hình',2000)}};
+document.addEventListener('fullscreenchange',()=>fsBtn.textContent=document.fullscreenElement?'✕ Thoát':'⛶ Toàn màn hình');
 
-$('tHT').onclick = () => setType(false);
-$('tPK').onclick = () => setType(true);
-['d', 'h', 'grid', 'ray3', 's'].forEach(id => $(id).addEventListener('input', render));
-$('f').addEventListener('input', () => { presets(); render(); });
-$('scr').addEventListener('change', render);
-document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
-  step = +b.dataset.step;
-  document.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('on', x === b));
-  render();
+const ptr=new Map();let moved=0,pinch=0;const ray=new THREE.Raycaster();
+cv.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomF=Math.min(1.6,Math.max(.45,zoomF*pinch/d));pinch=d;return}
+  yaw+=dx*.008;pitch=Math.min(1,Math.max(-1,pitch+dy*.006));if(lv<2)yaw=Math.min(.7,Math.max(-.7,yaw))};
+cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+cv.onpointerup=e=>{ptr.delete(e.pointerId);pinch=0;if(moved>8||busy)return;const r=cv.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
+  for(const h of ray.intersectObject(L.g,true)){const key=h.object.userData.key;if(key)return openDlg(key)}closeDlg()};
+
+function resize(){W=box.clientWidth;H=box.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const p=W/H<.85;if(!L||p!==port){port=p;build()}else fit()}
+new ResizeObserver(resize).observe(box);resize();
+let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(box);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,v=V();
+renderer.setAnimationLoop(now=>{
+  if(!visible)return;
+  if(tw){const t=Math.min(1,(now-tw.t0)/tw.ms);tw.f(ease(Math.max(0,t)));if(t>=1){const r=tw.res;tw=null;r()}}
+  const s=still?0:now/1000;
+  L.g.rotation.y=yaw+Math.sin(s*.35)*(L.calm?.12:.2);L.g.rotation.x=pitch;
+  if(L.spin)L.spin.rotation.x=s*.35;
+  cam.position.set(tx.x,tx.y,dist*k*zoomF);look.copy(tx);cam.lookAt(look);
+  renderer.render(scene,cam);
+  L.labels.forEach((l,i)=>{v.copy(l[0]).applyMatrix4(L.g.matrixWorld).project(cam);const b=L.els[i],w=b.offsetWidth;
+    const x=Math.min(W-w-6,Math.max(6,(v.x+1)/2*W-w/2)),y=Math.min(H-175,Math.max(90,(1-v.y)/2*H-13));b.style.transform=`translate(${x}px,${y}px)`});
 });
-window.addEventListener('resize', render);
-presets(); render();
 </script>
 </body>
 </html>
